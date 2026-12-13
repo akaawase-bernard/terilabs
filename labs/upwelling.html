@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coastal upwelling — Virtual Lab — TeriLabs</title>
+<meta name="description" content="A free interactive model of wind-driven coastal upwelling and downwelling. Change the wind, latitude and stratification and watch cold deep water rise at the coast.">
+<meta name="theme-color" content="#021A33">
+<link rel="canonical" href="https://terilabs.org/labs/upwelling.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TeriLabs">
+<meta property="og:title" content="Coastal upwelling — Virtual Lab — TeriLabs">
+<meta property="og:description" content="A free interactive model of wind-driven coastal upwelling and downwelling. Change the wind, latitude and stratification and watch cold deep water rise at the coast.">
+<meta property="og:url" content="https://terilabs.org/labs/upwelling.html">
+<meta property="og:image" content="https://terilabs.org/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=73">
+</head>
+<body data-page="labs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="topbar">
+    <div class="wrap">
+      <span><b>TeriLabs</b> · Live ocean and coastal data, made easy to read</span>
+    </div>
+  </div>
+  <div class="wrap site-header__main">
+    <a class="wordmark" href="/" aria-label="TeriLabs home"><span>Teri<b>Labs</b></span><i></i><small>Ocean<br>Data</small></a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/metocean/" data-nav="metocean">Metocean</a>
+      <a href="/labs.html" data-nav="labs">Virtual Lab</a>
+      <a href="/instruments.html" data-nav="instruments">Instrumentation</a>
+      <a href="/field-notes/" data-nav="field-notes">Blog</a>
+      <a href="/get-involved.html" data-nav="involved">Get involved</a>
+      <a href="/about.html" data-nav="about">About</a>
+      <a href="/work-with-us.html#contact" class="btn" data-nav="work">Consultation</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="ex-hero">
+  <div class="wrap">
+    <a class="ex-hero__back" href="/labs.html">← Virtual Lab</a>
+    <h1>Coastal upwelling</h1>
+    <p>A wind blowing along a coast pushes surface water offshore, and cold water from below rises to replace it. This simulation uses the linear two-layer model of a stratified coastal ocean to show how fast that happens and how wide the cold band becomes.</p>
+  </div>
+</section>
+
+<section class="section section--white tank-sec sim-upwelling">
+  <style>
+    .sim-upwelling .tank__cv { cursor: default; background: #F5F7FA; }
+    .sim-upwelling .tank__gauge { height: 170px; touch-action: pan-y; }
+    .sim-upwelling .tank__ctrl output { white-space: nowrap; }
+    .sim-upwelling .up-time { font-family: var(--mono); font-size: .88rem; color: var(--ink); }
+    .sim-upwelling .tank__stage, .sim-upwelling .tank__ctrl { min-width: 0; }
+    @media (max-width: 960px) { .sim-upwelling .tank { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 600px) { .sim-upwelling .tank__gauge { height: 130px; } }
+  </style>
+  <div class="wrap">
+    <div class="tank" data-tank>
+      <div class="tank__stage">
+        <canvas class="tank__cv" role="img" aria-label="Cross-section of a coastal ocean: land on the left, a warm upper layer over cold deep water, with arrows showing the wind-driven offshore Ekman transport near the surface, the onshore return flow at depth, and the interface between the layers rising toward the surface at the coast"></canvas>
+        <div class="tank__bar">
+          <button class="btn btn--sm" type="button" data-up-play aria-pressed="false">Pause</button>
+          <button class="btn btn--line btn--sm" type="button" data-up-restart>Restart wind</button>
+          <label class="tank__speed">Speed
+            <select id="up-speed"><option value="0.25">¼ day per second</option><option value="0.5" selected>½ day per second</option><option value="1">1 day per second</option><option value="2">2 days per second</option></select>
+          </label>
+          <span class="tank__ve" data-up="ve"></span>
+        </div>
+        <canvas class="tank__gauge" role="img" aria-label="Map of sea surface temperature seen from above, coast on the left: cold water appears as a blue band along the coast where the deep layer reaches the surface, warm water offshore"></canvas>
+        <p class="tank__note" data-up="note" aria-live="polite"></p>
+        <p class="tank__hint">Change the wind, latitude or layers at any time; the wind then starts again from calm. In the lower map, water where the interface is less than 10 m deep is shaded as partly cooled, because wind mixing stirs some cold water into the surface.</p>
+      </div>
+
+      <aside class="tank__ctrl">
+        <div class="tank__field">
+          <label for="up-dir">Wind direction</label>
+          <select id="up-dir">
+            <option value="up" selected>Upwelling-favourable</option>
+            <option value="down">Downwelling-favourable</option>
+          </select>
+          <small data-up="dirnote"></small>
+        </div>
+        <div class="tank__field">
+          <label for="up-U">Wind speed <output data-v="U"></output></label>
+          <input id="up-U" type="range" min="0" max="20" step="0.5" value="10">
+          <small>Measured 10 m above the sea, blowing along the coast</small>
+        </div>
+        <div class="tank__field">
+          <label for="up-lat">Latitude <output data-v="lat"></output></label>
+          <input id="up-lat" type="range" min="-60" max="60" step="1" value="40">
+          <small data-up="latnote">Sets the Coriolis parameter f = 2Ω sin φ</small>
+        </div>
+        <div class="tank__field">
+          <label for="up-H1">Upper layer thickness <output data-v="H1"></output></label>
+          <input id="up-H1" type="range" min="10" max="60" step="1" value="30">
+          <small>Depth of the warm surface layer before the wind starts</small>
+        </div>
+        <div class="tank__field">
+          <label for="up-drho">Density difference <output data-v="drho"></output></label>
+          <input id="up-drho" type="range" min="0.5" max="3" step="0.1" value="1.5">
+          <small>Between the cold lower layer and the warm upper layer</small>
+        </div>
+
+        <dl class="tank__out">
+          <div><dt>Wind stress, τ</dt><dd data-up="tau"></dd></div>
+          <div><dt>Ekman transport, M</dt><dd data-up="M"></dd></div>
+          <div><dt>Reduced gravity and internal wave speed</dt><dd data-up="gp"></dd></div>
+          <div><dt>Rossby radius, R</dt><dd data-up="R"></dd></div>
+          <div><dt>Time for cold water to reach the surface, t*</dt><dd data-up="tstar"></dd></div>
+          <div><dt>Vertical speed near the coast, w ≈ M/R</dt><dd data-up="w"></dd></div>
+          <div><dt>Interface rise at the coast so far</dt><dd data-up="rise"></dd></div>
+          <div><dt>Width of the cold band at the surface</dt><dd data-up="band"></dd></div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section section--mist" id="try">
+  <div class="wrap">
+    <div class="head">
+      <h2>Guided experiments</h2>
+      <p>Each button loads a setup and starts the wind from calm. Note the readouts, then change one setting and compare.</p>
+    </div>
+    <ol class="tries">
+      <li>
+        <h3>1. Upwelling-favourable wind</h3>
+        <p>Along the west coast of North America in spring and summer, the wind blows toward the equator with the coast on its left. With a 10 m/s wind at 40°N, the interface rises about 20 m a day at the coast and cold water reaches the surface after about 1.5 days. After that, the cold band widens offshore.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"U":10,"lat":40,"H1":30,"drho":1.5,"dir":"up"}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>2. Reverse the wind: downwelling</h3>
+        <p>The same wind blowing the other way drives the Ekman transport toward the coast. Warm surface water piles up against the land and the interface is pushed down, about 20 m a day at the coast. No cold water reaches the surface.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"U":10,"lat":40,"H1":30,"drho":1.5,"dir":"down"}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>3. Weaker stratification</h3>
+        <p>With a density difference of 0.5 kg/m³ instead of 1.5, the Rossby radius falls from 7.0 to 4.0 km. The same offshore transport is drawn from a narrower strip next to the coast, so the interface rises faster, about 35 m a day, and cold water reaches the surface after about 20 hours instead of 1.5 days. The front is also sharper.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"U":10,"lat":40,"H1":30,"drho":0.5,"dir":"up"}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>4. Higher latitude</h3>
+        <p>At 55°N the Coriolis parameter is larger, so both the Ekman transport (1.30 m²/s) and the Rossby radius (5.5 km) are smaller. After 5 days the cold band is about 13 km wide, compared with 17 km at 40°N. The time t* and the vertical speed do not change at all, because the latitude cancels out of both.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"U":10,"lat":55,"H1":30,"drho":1.5,"dir":"up"}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>5. Southern Hemisphere</h3>
+        <p>Off Peru and Namibia the wind also blows toward the equator, but here that means the coast is on the right of the wind, because the Ekman transport turns to the left. Compare the wind symbol with experiment 1: it now points out of the page. At 15°S the Coriolis parameter is small, so the transport is large and the upwelling zone is wide.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"U":8,"lat":-15,"H1":30,"drho":1.5,"dir":"up"}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>6. Stronger wind</h3>
+        <p>Wind stress grows with the square of the wind speed, so 15 m/s gives 2.25 times the stress of 10 m/s. The interface rises about 46 m a day and cold water reaches the surface in about 16 hours. Strong upwelling events like this are common in spring off northern California.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"U":15,"lat":40,"H1":30,"drho":1.5,"dir":"up"}'>Load this setup</button>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="wrap">
+    <div class="head">
+      <h2>The physics behind it</h2>
+      <p>The simulation evaluates the linear solution below at every point across the shelf on every frame.</p>
+    </div>
+    <div class="phys">
+      <div>
+        <h3>Wind stress and Ekman transport</h3>
+        <p>Wind drags on the sea surface with a stress that grows with the square of the wind speed. Because of the Earth's rotation, the water set moving in the top few tens of metres (the Ekman layer) is carried at right angles to the wind: to the right in the Northern Hemisphere and to the left in the Southern Hemisphere.</p>
+        <p class="phys__eq">τ = ρ<sub>air</sub> C<sub>d</sub> U<sub>10</sub>²<br>f = 2Ω sin φ<br>M = τ / (ρ<sub>0</sub> |f|)</p>
+        <p>Here ρ<sub>air</sub> = 1.22 kg/m³, C<sub>d</sub> = 1.3 × 10⁻³, ρ<sub>0</sub> = 1025 kg/m³ and Ω = 7.29 × 10⁻⁵ s⁻¹. M is a volume flux per metre of coast, in m²/s. A 10 m/s wind at 40°N gives τ = 0.159 N/m² and M = 1.65 m²/s, or 1650 m³/s for every kilometre of coast.</p>
+      </div>
+      <div>
+        <h3>Continuity</h3>
+        <p>Water cannot flow through the coast. When the Ekman transport is offshore, the water it removes from the coastal strip must be replaced, and it can only come from below. Cold water flows toward the coast at depth and rises near the coast: this is upwelling. When the transport is onshore, surface water piles up against the coast and is forced down: this is downwelling.</p>
+        <p class="phys__eq">w = (M / R) e<sup>−x/R</sup><br>w ≈ M / R at the coast</p>
+        <p>Here R is the Rossby radius, explained below, and w is the speed at which the interface rises. It is small, about 20 m per day for a 10 m/s wind, but it lifts water from 100 m or more over a week of steady wind.</p>
+      </div>
+      <div>
+        <h3>Reduced gravity, the Rossby radius and the solution</h3>
+        <p>The model treats the ocean as a warm layer floating on a deep, cold layer. Only the density difference between them resists a tilt of the interface, so gravity is replaced by the much smaller reduced gravity g′. Waves on the interface travel at c, and rotation limits how far the coastal response reaches offshore to the internal Rossby radius R.</p>
+        <p class="phys__eq">g′ = g Δρ / ρ<sub>0</sub><br>c = √(g′ H<sub>1</sub>)<br>R = c / |f|</p>
+        <p>With Δρ = 1.5 kg/m³ and H<sub>1</sub> = 30 m, g′ = 0.0144 m/s², c = 0.66 m/s and R = 7.0 km at 40°N. For a wind that starts suddenly and then stays steady, the interface depth <i>d</i> at distance <i>x</i> from the coast rises (upwelling) or sinks (downwelling) at a steady rate inside a strip about one Rossby radius wide:</p>
+        <p class="phys__eq">d(x, t) = H<sub>1</sub> ∓ (M t / R) e<sup>−x/R</sup><br>t* = H<sub>1</sub> R / M</p>
+        <p>At t*, the interface reaches the surface at the coast (about 1.5 days in the default case). After that, the simulation keeps the volume balance: cold water fills the surface out to a front at <i>x</i><sub>f</sub>, with <i>d</i> = H<sub>1</sub>(1 − e<sup>−(x−x<sub>f</sub>)/R</sup>) beyond it and H<sub>1</sub> <i>x</i><sub>f</sub> + H<sub>1</sub> R = M t, so the front moves offshore at M/H<sub>1</sub>.</p>
+      </div>
+      <div>
+        <h3>Why upwelling zones matter</h3>
+        <p>The cold water that rises is rich in nitrate, phosphate and silicate, so phytoplankton grow fast in the sunlit surface. The coastal upwelling systems off California, Peru and Chile, northwest Africa and southwest Africa cover a small fraction of the ocean but supply a large share of the world's fish catch, especially anchovy and sardine. The cold surface water also chills the air above it, which is why summer fog is common on these coasts. When the extra plankton sinks and decays, it uses up oxygen in the deeper water, and upwelling can then bring low-oxygen water onto the shelf, killing crabs and fish.</p>
+      </div>
+    </div>
+    <p class="phys__note">Limitations: this is a linear, two-layer model with a straight coast and a uniform wind that starts suddenly and then stays constant. It has no variation along the coast, so it does not produce the jets, filaments and eddies seen in satellite images of upwelling zones. It has no mixing, no surface heating, no bottom topography (the coast is treated as a vertical wall) and no relaxation when the wind stops. In the downwelling case the interface is simply stopped at the bottom of the section. The linear solution is only strictly valid while the interface moves a small fraction of H<sub>1</sub>; the outcropped front uses a simple volume balance rather than a full nonlinear solution.</p>
+  </div>
+</section>
+
+<section class="section section--mist ex-next">
+  <div class="wrap split">
+    <div>
+      <h2>See upwelling in real data</h2>
+      <p class="lead">Upwelling shows clearly in sea surface temperature: a cold band along the coast a few days after the wind turns favourable. On Metocean you can view sea surface temperature maps and open buoys to compare the wind with the water temperature.</p>
+      <div class="btns">
+        <a class="btn" href="/metocean/">Open Metocean <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--line" href="/labs.html#exhibits">Other simulations</a>
+      </div>
+    </div>
+    <div>
+      <h3>For teachers</h3>
+      <ul class="ticks">
+        <li>Free to use in class, no account needed.</li>
+        <li>Works on a projector, laptop, tablet or phone.</li>
+        <li>Each readout can be checked by hand with the equations on this page.</li>
+        <li>For an exercise sheet or a live session with an oceanographer, <a href="/labs.html#book">contact us</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script src="/assets/js/upwelling.js?v=1" defer></script>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="wordmark" href="/"><span>Teri<b>Labs</b></span></a>
+        <p>Metocean brings the key coastal and ocean variables together in one live map. The Virtual Lab teaches ocean science with free simulations. And we build, calibrate and ship ocean instruments, so you can focus on the science.</p>
+        <p><a href="mailto:info@terilabs.org">info@terilabs.org</a></p>
+      </div>
+      <div>
+        <h4>What we do</h4>
+        <ul>
+          <li><a href="/metocean/">Metocean: live ocean &amp; weather map</a></li>
+          <li><a href="/work-with-us.html#data">Site dashboards, alerts &amp; data</a></li>
+          <li><a href="/instruments.html">Instrumentation</a></li>
+          <li><a href="/labs.html">Virtual Lab</a></li>
+          <li><a href="/field-notes/">Blog</a></li>
+          <li><a href="/grants.html">Builder Fund</a></li>
+          <li><a href="/second-life.html">Sensor Second Life</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Get involved</h4>
+        <ul>
+          <li><a href="/grants.html#pitch">Pitch an idea</a></li>
+          <li><a href="/second-life.html#donate">Donate equipment</a></li>
+          <li><a href="/support.html">Buy us a coffee</a></li>
+          <li><a href="/work-with-us.html">Data services, instruments &amp; workshops</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Follow</h4>
+        <ul>
+          <li><a href="https://www.linkedin.com/company/terilabs" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://x.com/Bernard_AirSea" rel="noopener">X</a></li>
+          <li><a href="https://www.facebook.com/profile.php?id=61555384577060" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.instagram.com/terilabsorg/" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.youtube.com/@terilabs" rel="noopener">YouTube</a></li>
+          <li><a href="/about.html">About us</a></li>
+          <li><a href="/credits.html">Credits</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 TeriLabs.</span>
+    </div>
+  </div>
+</footer>
+<script src="/assets/js/main.js?v=19" defer></script>
+</body>
+</html>

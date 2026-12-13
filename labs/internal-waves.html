@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shear and internal waves — Virtual Lab — TeriLabs</title>
+<meta name="description" content="A free interactive fluid simulation of a stratified ocean, showing when a shear layer rolls up into billows and how an oscillating source sends internal waves out along sloping beams.">
+<meta name="theme-color" content="#021A33">
+<link rel="canonical" href="https://terilabs.org/labs/internal-waves.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TeriLabs">
+<meta property="og:title" content="Shear and internal waves — Virtual Lab — TeriLabs">
+<meta property="og:description" content="A free interactive fluid simulation of a stratified ocean, showing when a shear layer rolls up into billows and how an oscillating source sends internal waves out along sloping beams.">
+<meta property="og:url" content="https://terilabs.org/labs/internal-waves.html">
+<meta property="og:image" content="https://terilabs.org/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=73">
+</head>
+<body data-page="labs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="topbar">
+    <div class="wrap">
+      <span><b>TeriLabs</b> · Live ocean and coastal data, made easy to read</span>
+    </div>
+  </div>
+  <div class="wrap site-header__main">
+    <a class="wordmark" href="/" aria-label="TeriLabs home"><span>Teri<b>Labs</b></span><i></i><small>Ocean<br>Data</small></a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/metocean/" data-nav="metocean">Metocean</a>
+      <a href="/labs.html" data-nav="labs">Virtual Lab</a>
+      <a href="/instruments.html" data-nav="instruments">Instrumentation</a>
+      <a href="/field-notes/" data-nav="field-notes">Blog</a>
+      <a href="/get-involved.html" data-nav="involved">Get involved</a>
+      <a href="/about.html" data-nav="about">About</a>
+      <a href="/work-with-us.html#contact" class="btn" data-nav="work">Consultation</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<style>
+.sim-iw [hidden] { display: none !important; }
+</style>
+<section class="ex-hero">
+  <div class="wrap">
+    <a class="ex-hero__back" href="/labs.html">← Virtual Lab</a>
+    <h1>Shear and internal waves</h1>
+    <p>The ocean is layered, with light water above dense water. This simulation solves the equations of motion for a layered fluid in a vertical slice. It shows when a current shear breaks into billows and how internal waves travel through the interior of the ocean.</p>
+  </div>
+</section>
+
+<section class="section section--white tank-sec">
+  <div class="wrap">
+    <div class="tank sim-iw" data-iw>
+      <div class="tank__stage">
+        <canvas class="tank__cv" role="img" aria-label="Vertical slice through a layered fluid, coloured from blue for dense water to red for light water. In the shear mode the layer between two opposing currents can roll up into billows. In the wave mode a small source in the middle sends internal waves out along four sloping beams."></canvas>
+        <div class="tank__bar">
+          <button class="btn btn--sm" type="button" data-iw-play aria-pressed="false">Pause</button>
+          <button class="btn btn--line btn--sm" type="button" data-iw-restart>Restart</button>
+          <label class="tank__speed">Speed
+            <select id="iw-speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="3">3×</option></select>
+          </label>
+          <span class="tank__ve" data-iw="ve"></span>
+        </div>
+        <canvas class="tank__gauge" aria-label="Plot of a simulation diagnostic: in the shear mode, the energy of the disturbance over time on a log scale; in the wave mode, the wave energy on a circle around the source by angle from the vertical"></canvas>
+        <p class="tank__note" data-iw="note" aria-live="polite"></p>
+        <p class="tank__hint">Choose an experiment, then change the slider. In the shear mode a straight rising line in the lower plot means exponential growth.</p>
+      </div>
+
+      <aside class="tank__ctrl">
+        <div class="tank__field">
+          <label for="iw-mode">Experiment</label>
+          <select id="iw-mode">
+            <option value="kh" selected>Shear instability</option>
+            <option value="iw">Internal wave beams</option>
+          </select>
+        </div>
+        <div class="tank__field" data-mode="kh">
+          <label for="iw-ri">Richardson number <output data-v="ri"></output></label>
+          <input id="iw-ri" type="range" min="0.02" max="0.5" step="0.01" value="0.1">
+          <small>Stratification compared with shear, at the centre of the layer. Changing it restarts the run.</small>
+        </div>
+        <div class="tank__field" data-mode="iw" hidden>
+          <label for="iw-f">Frequency ω/N <output data-v="f"></output></label>
+          <input id="iw-f" type="range" min="0.1" max="1.3" step="0.05" value="0.7">
+          <small>Source frequency divided by the buoyancy frequency</small>
+        </div>
+        <div class="tank__field" data-mode="iw" hidden>
+          <label for="iw-show">Colour shows</label>
+          <select id="iw-show">
+            <option value="w" selected>Vertical velocity</option>
+            <option value="b">Buoyancy perturbation</option>
+          </select>
+        </div>
+        <label class="tank__check" data-mode="iw" hidden><input id="iw-guide" type="checkbox" checked> Show the predicted beam angle</label>
+        <label class="tank__check" data-mode="iw" hidden><input id="iw-iso" type="checkbox" checked> Show isopycnals (lines of equal density)</label>
+
+        <dl class="tank__out">
+          <div><dt>Experiment</dt><dd data-iw="mode"></dd></div>
+          <div data-mode="kh"><dt>Richardson number at the centre</dt><dd data-iw="ri"></dd></div>
+          <div data-mode="kh"><dt>Miles–Howard criterion</dt><dd data-iw="mh"></dd></div>
+          <div data-mode="kh"><dt>Disturbance</dt><dd data-iw="grow"></dd></div>
+          <div data-mode="iw" hidden><dt>Frequency ω/N</dt><dd data-iw="f"></dd></div>
+          <div data-mode="iw" hidden><dt>Predicted beam angle Θ</dt><dd data-iw="theta"></dd></div>
+          <div data-mode="iw" hidden><dt>Measured beam angle</dt><dd data-iw="meas"></dd></div>
+          <div data-mode="iw" hidden><dt>Source period</dt><dd data-iw="per"></dd></div>
+          <div><dt>Simulation time</dt><dd data-iw="t"></dd></div>
+          <div><dt>Grid</dt><dd data-iw="grid"></dd></div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section section--mist" id="try">
+  <div class="wrap">
+    <div class="head">
+      <h2>Guided experiments</h2>
+      <p>Each button loads a setup and restarts the simulation. Watch the lower plot as well as the main picture.</p>
+    </div>
+    <ol class="tries">
+      <li>
+        <h3>1. Weak stratification: billows</h3>
+        <p>With Ri = 0.05 the shear is much stronger than the stratification. Small disturbances grow exponentially and the interface rolls up into four billows, which then break down and mix the two layers.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"kh","Ri":0.05}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>2. Near the threshold</h3>
+        <p>At Ri = 0.2 the layer is still unstable, but only just. The growth rate is about three times smaller, so the billows take several times longer to appear. They are flatter and mix less than at Ri = 0.05.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"kh","Ri":0.2}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>3. Strong stratification: stable</h3>
+        <p>At Ri = 0.4 the stratification wins. The disturbance does not grow; it spreads as small internal waves on the interface, and the layers stay separate.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"kh","Ri":0.4}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>4. Internal wave beams</h3>
+        <p>A small source oscillates at 0.7 times the buoyancy frequency. The waves leave along four straight beams in the shape of a St Andrew's cross, at 45.6° from the vertical, not as rings.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"iw","f":0.7}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>5. Low frequency: flatter beams</h3>
+        <p>At ω/N = 0.3 the beams are at 72.5° from the vertical, much closer to horizontal. Low-frequency internal waves, such as internal tides, travel mostly sideways.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"iw","f":0.3}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>6. Above N: no waves</h3>
+        <p>At ω/N = 1.2 the source moves faster than the water can oscillate. No beams form and the motion stays trapped near the source. N is the highest frequency an internal wave can have.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"iw","f":1.2}'>Load this setup</button>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="wrap">
+    <div class="head">
+      <h2>The physics behind it</h2>
+      <p>The simulation solves the equations below on a grid of 256 × 128 points, several times per frame.</p>
+    </div>
+    <div class="phys">
+      <div>
+        <h3>A layered fluid</h3>
+        <p>Density differences in the ocean are small, so they matter only through gravity. This is the Boussinesq approximation. The buoyancy <i>b</i> = −<i>g</i>(ρ − ρ₀)/ρ₀ is positive for light water. In a vertical slice with velocity (<i>u</i>, <i>w</i>), streamfunction ψ and vorticity ζ:</p>
+        <p class="phys__eq">u = ∂ψ/∂z, w = −∂ψ/∂x, ∇²ψ = −ζ<br>Dζ/Dt = ∂b/∂x + ν∇²ζ + ∂F/∂x<br>Db/Dt = κ∇²b</p>
+        <p>Horizontal differences in buoyancy make the water turn over: heavy water slides under light water. F is the vertical force of the oscillating source in the wave mode, F = A sin(ωt) e<sup>−r²/r₀²</sup>. The stratification is measured by the buoyancy frequency <i>N</i>, the frequency at which a displaced parcel of water bobs up and down:</p>
+        <p class="phys__eq">N² = −(g/ρ₀) dρ/dz</p>
+      </div>
+      <div>
+        <h3>Shear instability</h3>
+        <p>Where one layer slides over another, the shear can roll the interface up into Kelvin–Helmholtz billows. Stratification resists this, because lifting dense water costs energy. The gradient Richardson number compares the two:</p>
+        <p class="phys__eq">Ri = N² / (dU/dz)²</p>
+        <p>Miles and Howard showed that a flow is stable if Ri &gt; ¼ everywhere. Instability needs Ri &lt; ¼ somewhere. Here U = U₀ tanh(z/d) and b = Δb tanh(z/d), so Ri is smallest at the centre, Ri₀ = Δb d / U₀². For this profile the layer is unstable for any Ri₀ &lt; ¼, and the fastest-growing billows are about 14 d long.</p>
+      </div>
+      <div>
+        <h3>Internal waves</h3>
+        <p>In a stratified fluid, gravity waves also travel through the interior, not only along the surface. Their frequency depends only on the direction of the wave, not on its length:</p>
+        <p class="phys__eq">ω = N cos Θ</p>
+        <p>Θ is the angle of the beams (the direction the energy travels) from the vertical. A source at frequency ω therefore sends energy out along four beams at a fixed angle. Low frequencies give nearly horizontal beams. If ω &gt; N, no internal waves can propagate.</p>
+      </div>
+      <div>
+        <h3>In the real ocean</h3>
+        <p>Shear instability mixes water across the thermocline, for example below storm-driven currents in the surface layer. It is strong in estuaries, where fresh river water flows over salt water, and in dense overflows such as the outflow from the Mediterranean through the Strait of Gibraltar.</p>
+        <p>When tides flow over ridges, seamounts and the shelf break, they push the stratified water up and down and generate internal tides. These travel as beams and waves for hundreds of kilometres. When they break they mix the deep ocean, which helps to maintain the global overturning circulation.</p>
+      </div>
+    </div>
+    <p class="phys__note">Limitations: the simulation is two-dimensional, so the billows cannot break down into fully three-dimensional turbulence as they do in the ocean. It uses non-dimensional units, a coarse grid, and has numerical diffusion from the advection scheme, so fine structure is smoothed out. In the shear mode the background profiles of U and b are held fixed against diffusion, so only the disturbance diffuses. There is no Earth rotation, which in the ocean limits internal waves to frequencies above the inertial frequency f. In the wave mode, sponge layers at the edges absorb the waves, as if the tank were much larger. Finite differences on this grid make the measured beam angles come out a few degrees steeper than theory: within about 1° at ω/N = 0.3 and 0.5, about 3° at 0.7, and more close to N. On slow devices the grid drops to 128 × 64, which is less accurate.</p>
+  </div>
+</section>
+
+<section class="section section--mist ex-next">
+  <div class="wrap split">
+    <div>
+      <h2>See stratification in real data</h2>
+      <p class="lead">Internal tides and mixing change the water temperature near the coast over a few hours. On Metocean you can follow water temperature at buoys, sea surface temperature maps and tide gauges.</p>
+      <div class="btns">
+        <a class="btn" href="/metocean/">Open Metocean <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--line" href="/labs.html#exhibits">Other simulations</a>
+      </div>
+    </div>
+    <div>
+      <h3>For teachers</h3>
+      <ul class="ticks">
+        <li>Free to use in class, no account needed.</li>
+        <li>Works on a projector, laptop, tablet or phone.</li>
+        <li>Students can measure the beam angle and compare it with ω = N cos Θ.</li>
+        <li>For an exercise sheet or a live session with an engineer, <a href="/labs.html#book">contact us</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script src="/assets/js/internal-waves.js?v=3" defer></script>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="wordmark" href="/"><span>Teri<b>Labs</b></span></a>
+        <p>Metocean brings the key coastal and ocean variables together in one live map. The Virtual Lab teaches ocean science with free simulations. And we build, calibrate and ship ocean instruments, so you can focus on the science.</p>
+        <p><a href="mailto:info@terilabs.org">info@terilabs.org</a></p>
+      </div>
+      <div>
+        <h4>What we do</h4>
+        <ul>
+          <li><a href="/metocean/">Metocean: live ocean &amp; weather map</a></li>
+          <li><a href="/work-with-us.html#data">Site dashboards, alerts &amp; data</a></li>
+          <li><a href="/instruments.html">Instrumentation</a></li>
+          <li><a href="/labs.html">Virtual Lab</a></li>
+          <li><a href="/field-notes/">Blog</a></li>
+          <li><a href="/grants.html">Builder Fund</a></li>
+          <li><a href="/second-life.html">Sensor Second Life</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Get involved</h4>
+        <ul>
+          <li><a href="/grants.html#pitch">Pitch an idea</a></li>
+          <li><a href="/second-life.html#donate">Donate equipment</a></li>
+          <li><a href="/support.html">Buy us a coffee</a></li>
+          <li><a href="/work-with-us.html">Data services, instruments &amp; workshops</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Follow</h4>
+        <ul>
+          <li><a href="https://www.linkedin.com/company/terilabs" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://x.com/Bernard_AirSea" rel="noopener">X</a></li>
+          <li><a href="https://www.facebook.com/profile.php?id=61555384577060" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.instagram.com/terilabsorg/" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.youtube.com/@terilabs" rel="noopener">YouTube</a></li>
+          <li><a href="/about.html">About us</a></li>
+          <li><a href="/credits.html">Credits</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 TeriLabs.</span>
+    </div>
+  </div>
+</footer>
+<script src="/assets/js/main.js?v=19" defer></script>
+</body>
+</html>

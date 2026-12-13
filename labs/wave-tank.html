@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wave tank — Virtual Lab — TeriLabs</title>
+<meta name="description" content="A free interactive wave tank. Change the wave period, height and water depth, then watch waves travel, feel the seabed, steepen and break on a beach.">
+<meta name="theme-color" content="#021A33">
+<link rel="canonical" href="https://terilabs.org/labs/wave-tank.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TeriLabs">
+<meta property="og:title" content="Wave tank — Virtual Lab — TeriLabs">
+<meta property="og:description" content="A free interactive wave tank. Change the wave period, height and water depth, then watch waves travel, feel the seabed, steepen and break on a beach.">
+<meta property="og:url" content="https://terilabs.org/labs/wave-tank.html">
+<meta property="og:image" content="https://terilabs.org/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=73">
+</head>
+<body data-page="labs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="topbar">
+    <div class="wrap">
+      <span><b>TeriLabs</b> · Live ocean and coastal data, made easy to read</span>
+    </div>
+  </div>
+  <div class="wrap site-header__main">
+    <a class="wordmark" href="/" aria-label="TeriLabs home"><span>Teri<b>Labs</b></span><i></i><small>Ocean<br>Data</small></a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/metocean/" data-nav="metocean">Metocean</a>
+      <a href="/labs.html" data-nav="labs">Virtual Lab</a>
+      <a href="/instruments.html" data-nav="instruments">Instrumentation</a>
+      <a href="/field-notes/" data-nav="field-notes">Blog</a>
+      <a href="/get-involved.html" data-nav="involved">Get involved</a>
+      <a href="/about.html" data-nav="about">About</a>
+      <a href="/work-with-us.html#contact" class="btn" data-nav="work">Consultation</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="ex-hero">
+  <div class="wrap">
+    <a class="ex-hero__back" href="/labs.html">← Virtual Lab</a>
+    <h1>Wave tank</h1>
+    <p>Generate waves and see how they travel, change in shallow water and break on a beach. The calculations use linear wave theory, the standard method in oceanography and coastal engineering.</p>
+  </div>
+</section>
+
+<section class="section section--white tank-sec">
+  <div class="wrap">
+    <div class="tank" data-tank>
+      <div class="tank__stage">
+        <canvas class="tank__cv" role="img" aria-label="Side view of a wave tank: a wavemaker on the left sends waves toward a sloping beach on the right, with water particles moving in orbits"></canvas>
+        <div class="tank__bar">
+          <button class="btn btn--sm" type="button" data-wt-play aria-pressed="false">Pause</button>
+          <button class="btn btn--line btn--sm" type="button" data-wt-restart>Restart wavemaker</button>
+          <label class="tank__speed">Speed
+            <select id="wt-speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>Real time</option><option value="2">2×</option></select>
+          </label>
+          <button class="tank__link" type="button" data-wt-scale>True proportions</button>
+          <span class="tank__ve" data-wt="ve"></span>
+        </div>
+        <canvas class="tank__gauge" aria-label="Record of the water level at the wave gauge over the last 40 seconds"></canvas>
+        <p class="tank__note" data-wt="gauge" aria-live="polite"></p>
+        <p class="tank__hint">Click or drag on the tank to move the yellow wave gauge. The white lines show the recent paths of water particles.</p>
+      </div>
+
+      <aside class="tank__ctrl">
+        <div class="tank__field">
+          <label for="wt-T">Wave period <output data-v="T"></output></label>
+          <input id="wt-T" type="range" min="2" max="14" step="0.5" value="8">
+          <small>Time between one crest and the next</small>
+        </div>
+        <div class="tank__field">
+          <label for="wt-H">Wave height <output data-v="H"></output></label>
+          <input id="wt-H" type="range" min="0.2" max="3" step="0.1" value="1.2">
+          <small>Trough to crest, at the wavemaker</small>
+        </div>
+        <div class="tank__field">
+          <label for="wt-h">Water depth <output data-v="h"></output></label>
+          <input id="wt-h" type="range" min="3" max="15" step="1" value="12">
+          <small>Depth at the wavemaker</small>
+        </div>
+        <div class="tank__field">
+          <label for="wt-beach">End of the tank</label>
+          <select id="wt-beach">
+            <option value="15" selected>Gentle beach (1 in 15)</option>
+            <option value="8">Steep beach (1 in 8)</option>
+            <option value="0">No beach: waves pass out</option>
+          </select>
+        </div>
+        <label class="tank__check"><input id="wt-orbits" type="checkbox" checked> Show water particles</label>
+        <label class="tank__check"><input id="wt-groups" type="checkbox"> Make wave groups (sets)</label>
+
+        <dl class="tank__out">
+          <div><dt>Wavelength</dt><dd data-wt="L"></dd></div>
+          <div><dt>Crest speed</dt><dd data-wt="c"></dd></div>
+          <div><dt>Energy speed</dt><dd data-wt="cg"></dd></div>
+          <div><dt>Water type</dt><dd data-wt="type"></dd></div>
+          <div><dt>Breaking</dt><dd data-wt="break"></dd></div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section section--mist" id="try">
+  <div class="wrap">
+    <div class="head">
+      <h2>Guided experiments</h2>
+      <p>Each button loads a setup. Watch for a minute, then change one setting and compare.</p>
+    </div>
+    <ol class="tries">
+      <li>
+        <h3>1. Deep water: circular orbits</h3>
+        <p>In deep water, water particles move in circles as a wave passes. The circles get smaller with depth, and at half a wavelength below the surface there is almost no motion.</p>
+        <button class="btn btn--line btn--sm" type="button" data-wt-preset='{"T":3,"H":0.6,"h":12,"beach":0,"gauge":120,"trueScale":true}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>2. Shallow water: flattened orbits</h3>
+        <p>With a long period and shallow water, the orbits flatten into ellipses that reach the seabed. Near the bottom, water moves back and forth horizontally, which is what moves sediment.</p>
+        <button class="btn btn--line btn--sm" type="button" data-wt-preset='{"T":12,"H":0.6,"h":5,"beach":0,"gauge":120}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>3. Group speed and crest speed</h3>
+        <p>The dashed line shows the outline of each wave group. In deep water it moves at half the speed of the crests, so crests appear at the back of a group, move through it and disappear at the front.</p>
+        <button class="btn btn--line btn--sm" type="button" data-wt-preset='{"T":4,"H":1,"h":15,"beach":0,"groups":true,"orbits":false,"gauge":200,"fresh":true}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>4. Gentle beach: spilling breakers</h3>
+        <p>Short, steep waves on a gentle slope start breaking far from shore and keep breaking as they move in. Move the gauge into the surf zone to see the wave height decrease toward the shore.</p>
+        <button class="btn btn--line btn--sm" type="button" data-wt-preset='{"T":5,"H":1.6,"h":12,"beach":15,"gauge":230}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>5. Steep beach: plunging breakers</h3>
+        <p>Long swell on a steep beach slows down, grows quickly and breaks close to shore. The breaker type is calculated from the beach slope and the wave steepness.</p>
+        <button class="btn btn--line btn--sm" type="button" data-wt-preset='{"T":12,"H":1,"h":12,"beach":8,"gauge":200}'>Load this setup</button>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="wrap">
+    <div class="head">
+      <h2>The physics behind it</h2>
+      <p>The simulation solves these equations along the whole tank on every frame.</p>
+    </div>
+    <div class="phys">
+      <div>
+        <h3>Dispersion</h3>
+        <p>A wave's period <i>T</i> never changes, but its length does. Frequency <i>ω</i> = 2π/<i>T</i> and wavenumber <i>k</i> = 2π/<i>L</i> must satisfy the dispersion relation:</p>
+        <p class="phys__eq">ω² = g k tanh(k h)</p>
+        <p>In deep water this gives <i>L</i> = g<i>T</i>²/2π, about 1.56 <i>T</i>² metres. In shallow water every wave moves at √(g<i>h</i>), so waves slow down as they reach the beach.</p>
+      </div>
+      <div>
+        <h3>Phase speed and group speed</h3>
+        <p>Crests move at the phase speed <i>c</i> = ω/<i>k</i>. Wave energy moves at the group speed:</p>
+        <p class="phys__eq">c<sub>g</sub> = ½ c (1 + 2kh / sinh 2kh)</p>
+        <p>That is half the crest speed in deep water and equal to it in shallow water. Swell from a distant storm arrives at the group speed, long periods first.</p>
+      </div>
+      <div>
+        <h3>Shoaling</h3>
+        <p>As a wave slows down in shallower water, its energy is concentrated and its height increases. Keeping the energy flux constant gives the height at any depth:</p>
+        <p class="phys__eq">H = H₀ √(c<sub>g0</sub> / c<sub>g</sub>)</p>
+        <p>Crests also sharpen and troughs flatten. The tank adds this with Stokes' second-order correction.</p>
+      </div>
+      <div>
+        <h3>Breaking</h3>
+        <p>A wave breaks when it gets too tall for the water under it, at about 0.78 of the depth, or too steep, at about 1/7 of its length. After that, its height stays near 0.78 <i>h</i> all the way to the shore.</p>
+        <p>The breaker type comes from the Iribarren number, beach slope ÷ √(wave steepness): below 0.5 spilling, up to 3.3 plunging, above that surging.</p>
+      </div>
+    </div>
+    <p class="phys__note">Limitations: the simulation uses linear wave theory with slowly varying depth. It does not include reflection from the beach, wind, currents or the flow inside a breaking wave. It is suitable for teaching; engineering design needs a full numerical model or a physical model test.</p>
+  </div>
+</section>
+
+<section class="section section--mist ex-next">
+  <div class="wrap split">
+    <div>
+      <h2>Compare with real waves</h2>
+      <p class="lead">Wave buoys measure the same quantities as the gauge in this tank. On Metocean you can open any wave buoy and see its wave height, period and spectrum.</p>
+      <div class="btns">
+        <a class="btn" href="/metocean/">Open Metocean <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--line" href="/labs.html#exhibits">Other simulations</a>
+      </div>
+    </div>
+    <div>
+      <h3>For teachers</h3>
+      <ul class="ticks">
+        <li>Free to use in class, no account needed.</li>
+        <li>Works on a projector, laptop, tablet or phone.</li>
+        <li>The guided experiments can be used as ready-made demonstrations.</li>
+        <li>For an exercise sheet or a live session with an engineer, <a href="/labs.html#book">contact us</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script src="/assets/js/wavetank.js?v=11" defer></script>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="wordmark" href="/"><span>Teri<b>Labs</b></span></a>
+        <p>Metocean brings the key coastal and ocean variables together in one live map. The Virtual Lab teaches ocean science with free simulations. And we build, calibrate and ship ocean instruments, so you can focus on the science.</p>
+        <p><a href="mailto:info@terilabs.org">info@terilabs.org</a></p>
+      </div>
+      <div>
+        <h4>What we do</h4>
+        <ul>
+          <li><a href="/metocean/">Metocean: live ocean &amp; weather map</a></li>
+          <li><a href="/work-with-us.html#data">Site dashboards, alerts &amp; data</a></li>
+          <li><a href="/instruments.html">Instrumentation</a></li>
+          <li><a href="/labs.html">Virtual Lab</a></li>
+          <li><a href="/field-notes/">Blog</a></li>
+          <li><a href="/grants.html">Builder Fund</a></li>
+          <li><a href="/second-life.html">Sensor Second Life</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Get involved</h4>
+        <ul>
+          <li><a href="/grants.html#pitch">Pitch an idea</a></li>
+          <li><a href="/second-life.html#donate">Donate equipment</a></li>
+          <li><a href="/support.html">Buy us a coffee</a></li>
+          <li><a href="/work-with-us.html">Data services, instruments &amp; workshops</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Follow</h4>
+        <ul>
+          <li><a href="https://www.linkedin.com/company/terilabs" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://x.com/Bernard_AirSea" rel="noopener">X</a></li>
+          <li><a href="https://www.facebook.com/profile.php?id=61555384577060" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.instagram.com/terilabsorg/" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.youtube.com/@terilabs" rel="noopener">YouTube</a></li>
+          <li><a href="/about.html">About us</a></li>
+          <li><a href="/credits.html">Credits</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 TeriLabs.</span>
+    </div>
+  </div>
+</footer>
+<script src="/assets/js/main.js?v=19" defer></script>
+</body>
+</html>

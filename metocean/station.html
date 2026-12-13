@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station conditions — Metocean — TeriLabs</title>
+<meta name="description" content="Free 7-day tide and coastal flood forecast, live water level and official alerts for a NOAA tide station.">
+<meta name="theme-color" content="#021A33">
+<link rel="canonical" href="https://terilabs.org/metocean/station.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TeriLabs">
+<meta property="og:title" content="Station conditions — Metocean — TeriLabs">
+<meta property="og:description" content="Free 7-day tide and coastal flood forecast, live water level and official alerts for a NOAA tide station.">
+<meta property="og:url" content="https://terilabs.org/metocean/station.html">
+<meta property="og:image" content="https://terilabs.org/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=73">
+</head>
+<body data-page="metocean">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="topbar">
+    <div class="wrap">
+      <span><b>TeriLabs</b> · Live ocean and coastal data, made easy to read</span>
+    </div>
+  </div>
+  <div class="wrap site-header__main">
+    <a class="wordmark" href="/" aria-label="TeriLabs home"><span>Teri<b>Labs</b></span><i></i><small>Ocean<br>Data</small></a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/metocean/" data-nav="metocean">Metocean</a>
+      <a href="/labs.html" data-nav="labs">Virtual Lab</a>
+      <a href="/instruments.html" data-nav="instruments">Instrumentation</a>
+      <a href="/field-notes/" data-nav="field-notes">Blog</a>
+      <a href="/get-involved.html" data-nav="involved">Get involved</a>
+      <a href="/about.html" data-nav="about">About</a>
+      <a href="/work-with-us.html#contact" class="btn" data-nav="work">Consultation</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="article-hero cz-hero cz-hero--station">
+  <div class="wrap">
+    <a class="cz-back" href="/metocean/">← Back to Metocean</a>
+    <span class="kicker kicker--pill" id="st-kicker">Tide station</span>
+    <h1 id="st-name">Loading…</h1>
+    <p class="byline" id="st-meta"></p>
+  </div>
+</section>
+
+<section class="section section--white cz-station" id="coast-station" data-src="/assets/data/coast-stations.json" style="padding-top:0">
+  <div class="wrap">
+    <div class="cz-status" id="st-status" aria-live="polite"><p>Fetching the latest NOAA data…</p></div>
+    <div id="st-alerts"></div>
+
+    <div class="cz-now" id="st-now"></div>
+
+    <div class="cz-panel" id="st-wx-panel">
+      <h2>Weather &amp; sea forecast</h2>
+      <div id="st-wx"><p class="small">Loading the National Weather Service forecast…</p></div>
+    </div>
+
+    <div class="cz-panel">
+      <div class="cz-panel__head">
+        <h2>Water level, next 7 days</h2>
+        <ul class="cz-legend">
+          <li><i class="k-pred"></i>Tide forecast</li>
+          <li><i class="k-obs"></i>Measured</li>
+          <li><i class="k-est"></i>Tide + current surge (estimate)</li>
+          <li><i class="k-flood"></i>Flood levels</li>
+        </ul>
+      </div>
+      <div class="cz-chart" id="st-chart"></div>
+      <p class="small">Feet above mean lower low water (MLLW). Times are local time at the station. Move over the chart to read values.</p>
+    </div>
+
+    <div class="cz-panel">
+      <h2>High tides by day</h2>
+      <div class="cz-days" id="st-days"></div>
+    </div>
+
+    <div class="cz-panel cz-panel--split">
+      <div id="st-outlook"></div>
+      <div id="st-levels"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--navy" id="alerts-cta">
+  <div class="wrap split">
+    <div>
+      <span class="kicker">Alerts are coming</span>
+      <h2>Get a text before the water reaches you</h2>
+      <p class="mb0">Choose the level that matters to you, such as your driveway, your dock or your farm gear, and we'll warn you ahead of time. Join the waitlist and tell us what you need.</p>
+    </div>
+    <div>
+      <form class="signup" data-form="flood-alerts" data-success="Thanks, you're on the list. We'll email you when alerts open." action="" method="post">
+        <label class="skip" for="al-email">Email address</label>
+        <input id="al-email" type="email" name="email" placeholder="Your email address" required>
+        <input type="hidden" name="station" id="al-station" value="">
+        <button class="btn btn--amber" type="submit">Join the waitlist</button>
+      </form>
+      <div class="form-status" role="status" style="margin-top:12px"></div>
+      <p class="small" style="margin-top:12px">We never share your address.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap prose">
+    <h2>About this forecast</h2>
+    <p>The tide forecast is NOAA's astronomical prediction. It doesn't include wind, storms or river flow. When the measured water is running above or below the tide forecast, we carry that difference into the next 48 hours, fading it out over time. That's a simple estimate, not a storm surge model.</p>
+    <p>Data: <a href="https://tidesandcurrents.noaa.gov/" rel="noopener">NOAA CO-OPS</a> tide predictions, water levels and flood levels, and <a href="https://www.weather.gov/" rel="noopener">National Weather Service</a> alerts. All are public US government data.</p>
+    <blockquote>This tool is guidance, not an official warning. Always follow National Weather Service warnings and local emergency officials.</blockquote>
+  </div>
+</section>
+
+<script src="/assets/js/coast.js?v=34" defer></script>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="wordmark" href="/"><span>Teri<b>Labs</b></span></a>
+        <p>Metocean brings the key coastal and ocean variables together in one live map. The Virtual Lab teaches ocean science with free simulations. And we build, calibrate and ship ocean instruments, so you can focus on the science.</p>
+        <p><a href="mailto:info@terilabs.org">info@terilabs.org</a></p>
+      </div>
+      <div>
+        <h4>What we do</h4>
+        <ul>
+          <li><a href="/metocean/">Metocean: live ocean &amp; weather map</a></li>
+          <li><a href="/work-with-us.html#data">Site dashboards, alerts &amp; data</a></li>
+          <li><a href="/instruments.html">Instrumentation</a></li>
+          <li><a href="/labs.html">Virtual Lab</a></li>
+          <li><a href="/field-notes/">Blog</a></li>
+          <li><a href="/grants.html">Builder Fund</a></li>
+          <li><a href="/second-life.html">Sensor Second Life</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Get involved</h4>
+        <ul>
+          <li><a href="/grants.html#pitch">Pitch an idea</a></li>
+          <li><a href="/second-life.html#donate">Donate equipment</a></li>
+          <li><a href="/support.html">Buy us a coffee</a></li>
+          <li><a href="/work-with-us.html">Data services, instruments &amp; workshops</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Follow</h4>
+        <ul>
+          <li><a href="https://www.linkedin.com/company/terilabs" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://x.com/Bernard_AirSea" rel="noopener">X</a></li>
+          <li><a href="https://www.facebook.com/profile.php?id=61555384577060" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.instagram.com/terilabsorg/" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.youtube.com/@terilabs" rel="noopener">YouTube</a></li>
+          <li><a href="/about.html">About us</a></li>
+          <li><a href="/credits.html">Credits</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 TeriLabs.</span>
+    </div>
+  </div>
+</footer>
+<script src="/assets/js/main.js?v=19" defer></script>
+</body>
+</html>
