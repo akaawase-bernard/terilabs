@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeriLabs — live weather forecast and observations map</title>
+<meta name="description" content="A free live map of weather forecasts and real measurements worldwide: wind, waves, rain, temperature, currents, warnings, buoys, airport weather, air quality and satellite pictures, with two forecast models side by side. TeriLabs also builds and calibrates ocean instruments.">
+<meta name="theme-color" content="#021A33">
+<link rel="canonical" href="https://terilabs.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TeriLabs">
+<meta property="og:title" content="TeriLabs — live weather forecast and observations map">
+<meta property="og:description" content="A free live map of weather forecasts and real measurements worldwide: wind, waves, rain, temperature, currents, warnings, buoys, airport weather, air quality and satellite pictures, with two forecast models side by side. TeriLabs also builds and calibrates ocean instruments.">
+<meta property="og:url" content="https://terilabs.org/">
+<meta property="og:image" content="https://terilabs.org/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=116">
+</head>
+<body data-page="home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap site-header__main">
+    <a class="wordmark" href="/" aria-label="TeriLabs home"><span>Teri<b>Labs</b></span><i></i><small>Weather forecast<br>and observations</small></a>
+    <button class="hdr-login" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="login-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" /></svg><span>Sign in</span></button>
+    <div class="login-panel" id="login-panel" role="dialog" aria-label="TeriLabs account" hidden>
+      <button type="button" class="login-panel__x" aria-label="Close">×</button>
+      <h2>TeriLabs account</h2>
+      <p>Free accounts are coming soon. With one you'll be able to:</p>
+      <ul>
+        <li>keep your saved places on every device</li>
+        <li>get alerts when wind, waves, rain or official warnings hit your places</li>
+        <li>choose your units and default map once</li>
+      </ul>
+      <p class="login-panel__now">Saved places and units already work on this device without an account.</p>
+      <form data-form="account-early-access" data-success="Thank you. We'll email you when accounts open." class="login-panel__form">
+        <label for="login-email">Email me when accounts open</label>
+        <div><input id="login-email" name="email" type="email" required placeholder="you@example.com" autocomplete="email"><button type="submit">Notify me</button></div>
+      </form>
+      <p class="form-status" role="status"></p>
+    </div>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>Menu</span></button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/metocean/" data-nav="metocean">Metocean</a>
+      <a href="/labs.html" data-nav="labs">Virtual Lab</a>
+      <a href="/instruments.html" data-nav="instruments">Instrumentation</a>
+      <a href="/field-notes/" data-nav="field-notes">Blog</a>
+      <a href="/get-involved.html" data-nav="involved">Get involved</a>
+      <a href="/about.html" data-nav="about">About</a>
+      <a href="/work-with-us.html#contact" class="btn" data-nav="work">Consultation</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<section class="lm" data-livemap aria-label="Live world weather and wave map">
+  <h1 class="lm__sr">TeriLabs live map: wind, waves, rain, temperature and pressure worldwide</h1>
+  <div class="lm__map" role="application" aria-label="World map. Click anywhere for the forecast at that spot."></div>
+  <form class="lm__search" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input name="q" type="search" placeholder="Search a place" aria-label="Search a place or type latitude, longitude" autocomplete="off"></form>
+  <nav class="lm__layers" aria-label="Map layers"></nav>
+  <p class="lm__status" role="status" hidden></p>
+  <div class="lm__pick" hidden aria-hidden="true"></div>
+  <aside class="lm__sheet" hidden aria-label="Forecast for the chosen place"></aside>
+  <div class="lm__legend"></div>
+  <div class="lm__timebar">
+    <button type="button" class="lm__play" aria-label="Play" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <div class="lm__track"><div class="lm__days" aria-hidden="true"></div><input type="range" class="lm__slider" min="0" max="0" value="0" step="1" aria-label="Forecast time"><output class="lm__bubble"></output></div>
+  </div>
+</section>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+<script src="/assets/js/livemap.js?v=67" defer></script>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="wordmark" href="/"><span>Teri<b>Labs</b></span></a>
+        <p>Free live weather forecasts and real measurements, worldwide. We also build and calibrate ocean instruments.</p>
+        <p><a href="mailto:info@terilabs.org">info@terilabs.org</a></p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="/">Live map</a></li>
+          <li><a href="/metocean/">Metocean</a></li>
+          <li><a href="/labs.html">Virtual Lab</a></li>
+          <li><a href="/instruments.html">Instrumentation</a></li>
+          <li><a href="/field-notes/">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>TeriLabs</h4>
+        <ul>
+          <li><a href="/work-with-us.html">Consultation</a></li>
+          <li><a href="/get-involved.html">Get involved</a></li>
+          <li><a href="/support.html">Support us</a></li>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/credits.html">Data and image credits</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Follow</h4>
+        <ul>
+          <li><a href="https://www.linkedin.com/company/terilabs" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://x.com/Bernard_AirSea" rel="noopener">X</a></li>
+          <li><a href="https://www.facebook.com/profile.php?id=61555384577060" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.instagram.com/terilabsorg/" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.youtube.com/@terilabs" rel="noopener">YouTube</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2027 TeriLabs</span>
+      <span>Data from NOAA, NASA, ECMWF, Natural Earth and other open sources, credited on the map. Forecasts are guidance, not for navigation.</span>
+    </div>
+  </div>
+</footer>
+<script src="/assets/js/main.js?v=24" defer></script>
+</body>
+</html>
