@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seawater density and water masses — Virtual Lab — TeriLabs</title>
+<meta name="description" content="A free interactive temperature–salinity diagram. Move two water parcels, mix them, and see which sinks and why the deepest ocean water forms near Antarctica.">
+<meta name="theme-color" content="#021A33">
+<link rel="canonical" href="https://terilabs.org/labs/seawater-density.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TeriLabs">
+<meta property="og:title" content="Seawater density and water masses — Virtual Lab — TeriLabs">
+<meta property="og:description" content="A free interactive temperature–salinity diagram. Move two water parcels, mix them, and see which sinks and why the deepest ocean water forms near Antarctica.">
+<meta property="og:url" content="https://terilabs.org/labs/seawater-density.html">
+<meta property="og:image" content="https://terilabs.org/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=69">
+</head>
+<body data-page="labs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="topbar">
+    <div class="wrap">
+      <span><b>TeriLabs</b> · Live ocean and coastal data, made easy to read</span>
+    </div>
+  </div>
+  <div class="wrap site-header__main">
+    <a class="wordmark" href="/" aria-label="TeriLabs home"><span>Teri<b>Labs</b></span><i></i><small>Ocean<br>Data</small></a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/metocean/" data-nav="metocean">Metocean</a>
+      <a href="/labs.html" data-nav="labs">Virtual Lab</a>
+      <a href="/instruments.html" data-nav="instruments">Instrumentation</a>
+      <a href="/field-notes/" data-nav="field-notes">Blog</a>
+      <a href="/get-involved.html" data-nav="involved">Get involved</a>
+      <a href="/about.html" data-nav="about">About</a>
+      <a href="/work-with-us.html#contact" class="btn" data-nav="work">Consultation</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<style>
+.sim-seawater-density > *, .sim-seawater-density .sim-sd__plots > * { min-width: 0; max-width: 100%; }
+.sim-seawater-density .sim-sd__plots { display: flex; gap: 14px; align-items: stretch; }
+.sim-seawater-density .sim-sd__plots .tank__cv { flex: 1 1 auto; min-width: 0; cursor: crosshair; touch-action: none; background: #fff; border: 1px solid var(--line); }
+.sim-seawater-density .sim-sd__plots .tank__cv:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.sim-seawater-density .sim-sd__col { flex: 0 0 168px; width: 168px; height: auto; touch-action: pan-y; background: #fff; }
+.sim-seawater-density .sim-sd__ab { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; font-size: .88rem; color: var(--ink-2); }
+.sim-seawater-density .sim-sd__ab button { font: 600 .86rem var(--text); min-width: 40px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); color: var(--ink); cursor: pointer; }
+.sim-seawater-density .sim-sd__ab button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--white); }
+.sim-seawater-density .sim-sd__masses { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.sim-seawater-density .sim-sd__masses button { display: flex; width: 100%; justify-content: space-between; gap: 8px; padding: 6px 2px; border: 0; border-bottom: 1px solid var(--line); background: none; font: 500 .84rem/1.3 var(--text); color: var(--ink); text-align: left; cursor: pointer; }
+.sim-seawater-density .sim-sd__masses button:hover, .sim-seawater-density .sim-sd__masses button:focus-visible { color: var(--blue); background: var(--white); }
+.sim-seawater-density .sim-sd__masses span { font-family: var(--mono); font-size: .78rem; color: var(--ink-2); white-space: nowrap; }
+.sim-seawater-density .tank__out dd { font-family: var(--mono); font-weight: 500; font-size: .86rem; }
+.sim-seawater-density .tank__note { font-weight: 600; }
+.sim-sd-live { font-family: var(--mono); }
+@media (max-width: 640px) {
+  .sim-seawater-density .sim-sd__plots { flex-direction: column; }
+  .sim-seawater-density .sim-sd__plots .tank__cv { flex: none; width: 100%; }
+  .sim-seawater-density .sim-sd__col { flex: none; width: 100%; height: 190px; }
+}
+</style>
+
+<section class="ex-hero">
+  <div class="wrap">
+    <a class="ex-hero__back" href="/labs.html">← Virtual Lab</a>
+    <h1>Seawater density and water masses</h1>
+    <p>Place two parcels of seawater on a temperature–salinity diagram, mix them, and see which one sinks. The density comes from the standard equation of state for seawater, the same one used to process ocean measurements for decades.</p>
+  </div>
+</section>
+
+<section class="section section--white tank-sec">
+  <div class="wrap">
+    <div class="tank sim-seawater-density" data-sd>
+      <div class="tank__stage">
+        <div class="sim-sd__plots">
+          <canvas class="tank__cv" role="img" tabindex="0" aria-label="Temperature–salinity diagram: salinity on the horizontal axis, temperature on the vertical axis, with lines of equal density. Two water parcels, A and B, are joined by a mixing line with the mixture point on it."></canvas>
+          <canvas class="tank__gauge sim-sd__col" role="img" aria-label="Water column: parcels A, B and the mixture stacked by density, lightest at the top"></canvas>
+        </div>
+        <div class="tank__bar">
+          <button class="btn btn--sm" type="button" data-sd-play aria-pressed="false">Pause</button>
+          <button class="btn btn--line btn--sm" type="button" data-sd-restart>Restart mixing</button>
+          <label class="tank__speed">View
+            <select id="sd-zoom"><option value="full" selected>Full range</option><option value="ocean">Ocean</option></select>
+          </label>
+          <span class="tank__ve" data-sd="hover"></span>
+        </div>
+        <p class="tank__note" data-sd="note" aria-live="polite"></p>
+        <p class="tank__hint">Drag A or B on the diagram, or pick a water mass from the list to place the selected parcel. When the diagram has focus, the arrow keys move the selected parcel.</p>
+      </div>
+
+      <aside class="tank__ctrl">
+        <div class="tank__field">
+          <label for="sd-f">Fraction of B in the mixture <output data-v="f"></output></label>
+          <input id="sd-f" type="range" min="0" max="1" step="0.01" value="0.5">
+          <small>0 is pure A, 1 is pure B, mixed by mass</small>
+        </div>
+        <div class="tank__field">
+          <div class="sim-sd__ab">Selected parcel
+            <button type="button" data-sd-sel="A" aria-pressed="true">A</button>
+            <button type="button" data-sd-sel="B" aria-pressed="false">B</button>
+          </div>
+          <ul class="sim-sd__masses" aria-label="Water masses, typical values">
+            <li><button type="button" data-mass='[25,36.3]'>Gulf Stream surface <span>25 °C · 36.3</span></button></li>
+            <li><button type="button" data-mass='[28,35]'>Tropical surface <span>28 °C · 35.0</span></button></li>
+            <li><button type="button" data-mass='[13,38.4]'>Mediterranean outflow <span>13 °C · 38.4</span></button></li>
+            <li><button type="button" data-mass='[4,34.3]'>Antarctic Intermediate Water <span>4 °C · 34.3</span></button></li>
+            <li><button type="button" data-mass='[3.3,34.85]'>Labrador Sea Water <span>3.3 °C · 34.85</span></button></li>
+            <li><button type="button" data-mass='[2.5,34.9]'>North Atlantic Deep Water <span>2.5 °C · 34.9</span></button></li>
+            <li><button type="button" data-mass='[-0.5,34.7]'>Antarctic Bottom Water <span>−0.5 °C · 34.7</span></button></li>
+            <li><button type="button" data-mass='[-1.5,32]'>Arctic surface water <span>−1.5 °C · 32.0</span></button></li>
+            <li><button type="button" data-mass='[15,0.2]'>River water <span>15 °C · 0.2</span></button></li>
+          </ul>
+          <small>Typical values, not measurements. Each button places the selected parcel.</small>
+        </div>
+        <label class="tank__check"><input id="sd-shade" type="checkbox" checked> Shade by density</label>
+
+        <dl class="tank__out">
+          <div><dt>Parcel A</dt><dd data-sd="A"></dd></div>
+          <div><dt>Parcel B</dt><dd data-sd="B"></dd></div>
+          <div><dt>Mixture</dt><dd data-sd="M"></dd></div>
+          <div><dt>Mixture minus the denser parent</dt><dd data-sd="diff"></dd></div>
+          <div><dt>Change in σt for +1 °C / +0.2 salinity</dt><dd data-sd="sens"></dd></div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section section--mist" id="try">
+  <div class="wrap">
+    <div class="head">
+      <h2>Guided experiments</h2>
+      <p>Each button places the two parcels and replays the mixing. Then move a parcel and watch how the numbers change.</p>
+    </div>
+    <ol class="tries">
+      <li>
+        <h3>1. Temperature or salt?</h3>
+        <p>A is warm tropical water at 25 °C, B is polar water at 0 °C, both with salinity 35. At 25 °C, warming by 1 °C lowers σt by 0.31 kg/m³, twice the effect of adding 0.2 salinity (+0.15). At 0 °C the same warming changes σt by only 0.06, so in cold water density depends mostly on salinity. The density lines are nearly vertical at the bottom of the diagram for the same reason.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"A":[25,35],"B":[0,35],"f":0.5,"zoom":"ocean","sel":"A"}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>2. Mixing makes denser water</h3>
+        <p>A (2.0 °C, 34.41) and B (8.0 °C, 35.29) both have σt = 27.50: they lie on the same density line. An equal mixture (5.0 °C, 34.85) has σt = 27.56, about 0.05 kg/m³ denser than either parent, because the density lines are curved. This is called cabbeling. It happens wherever water masses meet along fronts, for example in the Southern Ocean.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"A":[2,34.41],"B":[8,35.29],"f":0.5,"zoom":"ocean","sel":"B"}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>3. Why the deepest water forms near Antarctica</h3>
+        <p>When sea ice forms, most of the salt stays behind in the water as brine. A is surface water close to its freezing point (−1.8 °C, 34.0). B is the same water after a winter of ice growth (−1.9 °C, 34.8). B has σt = 28.02, denser than typical Antarctic Bottom Water (27.89) and North Atlantic Deep Water (27.85). It flows off the continental shelf and mixes on the way down to form Antarctic Bottom Water.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"A":[-1.8,34.0],"B":[-1.9,34.8],"f":0.5,"zoom":"ocean","sel":"B"}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>4. Lakes and the sea freeze differently</h3>
+        <p>Fresh water is densest at about 4 °C. Here A is lake water at 4 °C and B is lake water at 0.5 °C: the colder water is lighter and stays at the surface, so a lake freezes from the top while its bottom stays near 4 °C. Now move both parcels to salinity 35: the colder parcel becomes the denser one. Seawater above salinity 24.7 keeps getting denser until it freezes, so the surface water sinks and the whole mixed layer must cool before ice can form.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"A":[4,0.2],"B":[0.5,0.2],"f":0.5,"zoom":"full","sel":"A"}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>5. Mediterranean water in the Atlantic</h3>
+        <p>Water leaving the Mediterranean at the Strait of Gibraltar (A, 13 °C, 38.4) is warm but very salty, with σt = 29.0. As it runs down the slope it mixes with the Atlantic water above it (B, 12 °C, 35.6, σt = 27.06). With 70% Atlantic water the mixture has σt = 27.65: denser than the water above, lighter than Labrador Sea Water (27.74) and North Atlantic Deep Water (27.85). It spreads out at about 1000 m, between them.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"A":[13,38.4],"B":[12,35.6],"f":0.7,"zoom":"ocean","sel":"B"}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>6. A river plume floats</h3>
+        <p>A is river water in spring at 2 °C with almost no salt (σt = 0.11). B is coastal seawater at 12 °C (σt = 25.04). Although the river water is 10 °C colder, it is about 25 kg/m³ lighter and spreads over the sea as a thin surface layer. Even a half-and-half mixture is much lighter than the seawater below it.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"A":[2,0.2],"B":[12,33],"f":0.5,"zoom":"full","sel":"A"}'>Load this setup</button>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="wrap">
+    <div class="head">
+      <h2>The physics behind it</h2>
+      <p>The simulation evaluates these equations for every point and line on the diagram.</p>
+    </div>
+    <div class="phys">
+      <div>
+        <h3>The equation of state</h3>
+        <p>Seawater density <i>ρ</i> depends on temperature <i>T</i> (°C), salinity <i>S</i> and pressure. At the sea surface the simulation uses the standard 1980 equation of state (EOS-80), a polynomial fitted to laboratory measurements:</p>
+        <p class="phys__eq">ρ = ρ<sub>w</sub>(T) + A(T) S + B(T) S<sup>1.5</sup> + 4.8314×10⁻⁴ S²</p>
+        <p>Here ρ<sub>w</sub>(T) = 999.842594 + 6.793952×10⁻² T − 9.095290×10⁻³ T² + 1.001685×10⁻⁴ T³ − 1.120083×10⁻⁶ T⁴ + 6.536332×10⁻⁹ T⁵ is pure water, A(T) = 0.824493 − 4.0899×10⁻³ T + 7.6438×10⁻⁵ T² − 8.2467×10⁻⁷ T³ + 5.3875×10⁻⁹ T⁴ and B(T) = −5.72466×10⁻³ + 1.0227×10⁻⁴ T − 1.6546×10⁻⁶ T². Oceanographers quote density as σ<sub>t</sub> = ρ − 1000 kg/m³, so water with ρ = 1027.5 kg/m³ has σ<sub>t</sub> = 27.5.</p>
+      </div>
+      <div>
+        <h3>Thermal expansion and haline contraction</h3>
+        <p>Two coefficients say how strongly density responds to heat and salt:</p>
+        <p class="phys__eq">α = −(1/ρ) ∂ρ/∂T &nbsp; β = (1/ρ) ∂ρ/∂S</p>
+        <p>For parcel A as it is now (<span class="sim-sd-live" data-sd="atxt"></span>): α = <span class="sim-sd-live" data-sd="alpha"></span> per °C and β = <span class="sim-sd-live" data-sd="beta"></span> per unit salinity. β hardly changes, but α falls from about 3×10⁻⁴ in tropical water to less than 0.5×10⁻⁴ near the freezing point. Fresh water below 4 °C has a negative α: it expands as it cools. The dashed line on the diagram is where α = 0, the temperature of maximum density, roughly T<sub>md</sub> ≈ 3.98 − 0.22 S. It meets the freezing line at S ≈ 24.7 and −1.3 °C.</p>
+      </div>
+      <div>
+        <h3>Cabbeling</h3>
+        <p>When two parcels mix, salt and heat are conserved, so the mixture lies on the straight line between them on the T–S diagram:</p>
+        <p class="phys__eq">S<sub>mix</sub> = (1 − f) S<sub>A</sub> + f S<sub>B</sub> &nbsp; T<sub>mix</sub> = (1 − f) T<sub>A</sub> + f T<sub>B</sub></p>
+        <p>The density lines curve, because α is larger in warm water than in cold water. A straight line between two points on the same density line therefore crosses into denser water. The mixture can sink even though neither parent would. The freezing line is T<sub>f</sub> = −0.0575 S + 1.710523×10⁻³ S<sup>1.5</sup> − 2.154996×10⁻⁴ S²; no liquid water exists below it.</p>
+      </div>
+      <div>
+        <h3>Water masses and the overturning circulation</h3>
+        <p>Water gets its temperature and salinity at the surface, from heating, cooling, evaporation, rain, river input and ice formation. Once it sinks it keeps these values, changed only slowly by mixing, so oceanographers can trace it for thousands of kilometres. The densest water forms in a few places: the Greenland, Labrador and Nordic Seas (North Atlantic Deep Water) and the Antarctic shelves (Antarctic Bottom Water). It spreads through the deep ocean and returns to the surface over centuries. This slow loop, the global overturning circulation, carries heat and dissolved carbon dioxide into the deep ocean.</p>
+      </div>
+    </div>
+    <p class="phys__note">Limitations: densities are for water at the sea surface. Real water at depth is compressed, and cold water is compressed more than warm water, so comparing deep water masses properly needs potential density referred to a deeper pressure. The simulation uses EOS-80; the current international standard, TEOS-10, uses absolute salinity and conservative temperature and gives values that differ slightly. The temperature and salinity of each water mass are typical values; real water masses cover a range and change from place to place and year to year.</p>
+  </div>
+</section>
+
+<section class="section section--mist ex-next">
+  <div class="wrap split">
+    <div>
+      <h2>Compare with real sea temperatures</h2>
+      <p class="lead">Temperature is half of what sets seawater density. On Metocean you can see sea surface temperature maps and water temperature from buoys, updated through the day.</p>
+      <div class="btns">
+        <a class="btn" href="/metocean/">Open Metocean <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--line" href="/labs.html#exhibits">Other simulations</a>
+      </div>
+    </div>
+    <div>
+      <h3>For teachers</h3>
+      <ul class="ticks">
+        <li>Free to use in class, no account needed.</li>
+        <li>Works on a projector, laptop, tablet or phone.</li>
+        <li>Students can read σ<sub>t</sub> off the diagram, then check it against the readouts.</li>
+        <li>For an exercise sheet or a live session with an oceanographer, <a href="/labs.html#book">contact us</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script src="/assets/js/seawater-density.js?v=1" defer></script>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="wordmark" href="/"><span>Teri<b>Labs</b></span></a>
+        <p>Metocean brings the key coastal and ocean variables together in one live map. The Virtual Lab teaches ocean science with free simulations. And we build, calibrate and ship ocean instruments, so you can focus on the science.</p>
+        <p><a href="mailto:info@terilabs.org">info@terilabs.org</a></p>
+      </div>
+      <div>
+        <h4>What we do</h4>
+        <ul>
+          <li><a href="/metocean/">Metocean: live ocean &amp; weather map</a></li>
+          <li><a href="/work-with-us.html#data">Site dashboards, alerts &amp; data</a></li>
+          <li><a href="/instruments.html">Instrumentation</a></li>
+          <li><a href="/labs.html">Virtual Lab</a></li>
+          <li><a href="/field-notes/">Blog</a></li>
+          <li><a href="/grants.html">Builder Fund</a></li>
+          <li><a href="/second-life.html">Sensor Second Life</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Get involved</h4>
+        <ul>
+          <li><a href="/grants.html#pitch">Pitch an idea</a></li>
+          <li><a href="/second-life.html#donate">Donate equipment</a></li>
+          <li><a href="/support.html">Buy us a coffee</a></li>
+          <li><a href="/work-with-us.html">Data services, instruments &amp; workshops</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Follow</h4>
+        <ul>
+          <li><a href="https://www.linkedin.com/company/terilabs" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://x.com/Bernard_AirSea" rel="noopener">X</a></li>
+          <li><a href="https://www.facebook.com/profile.php?id=61555384577060" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.instagram.com/terilabsorg/" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.youtube.com/@terilabs" rel="noopener">YouTube</a></li>
+          <li><a href="/about.html">About us</a></li>
+          <li><a href="/credits.html">Credits</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 TeriLabs.</span>
+    </div>
+  </div>
+</footer>
+<script src="/assets/js/main.js?v=19" defer></script>
+</body>
+</html>

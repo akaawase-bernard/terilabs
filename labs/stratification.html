@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stratification and mixing — Virtual Lab — TeriLabs</title>
+<meta name="description" content="A free interactive model of the upper ocean. Change sunshine, cooling, wind, rain and latitude, then watch a thermocline form, a storm deepen the mixed layer and winter cooling stir the water column.">
+<meta name="theme-color" content="#021A33">
+<link rel="canonical" href="https://terilabs.org/labs/stratification.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TeriLabs">
+<meta property="og:title" content="Stratification and mixing — Virtual Lab — TeriLabs">
+<meta property="og:description" content="A free interactive model of the upper ocean. Change sunshine, cooling, wind, rain and latitude, then watch a thermocline form, a storm deepen the mixed layer and winter cooling stir the water column.">
+<meta property="og:url" content="https://terilabs.org/labs/stratification.html">
+<meta property="og:image" content="https://terilabs.org/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=69">
+</head>
+<body data-page="labs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="topbar">
+    <div class="wrap">
+      <span><b>TeriLabs</b> · Live ocean and coastal data, made easy to read</span>
+    </div>
+  </div>
+  <div class="wrap site-header__main">
+    <a class="wordmark" href="/" aria-label="TeriLabs home"><span>Teri<b>Labs</b></span><i></i><small>Ocean<br>Data</small></a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/metocean/" data-nav="metocean">Metocean</a>
+      <a href="/labs.html" data-nav="labs">Virtual Lab</a>
+      <a href="/instruments.html" data-nav="instruments">Instrumentation</a>
+      <a href="/field-notes/" data-nav="field-notes">Blog</a>
+      <a href="/get-involved.html" data-nav="involved">Get involved</a>
+      <a href="/about.html" data-nav="about">About</a>
+      <a href="/work-with-us.html#contact" class="btn" data-nav="work">Consultation</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<style>
+  .sim-stratification .tank__cv { cursor: default; background: #fff; }
+  .sim-stratification .tank__out dd { font-family: var(--mono); font-weight: 500; font-size: .9rem; }
+  .sim-stratification-pair { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sim-stratification-pair .btn { align-self: auto; }
+  .sim-stratification-gap { margin-top: 40px; }
+</style>
+<section class="ex-hero">
+  <div class="wrap">
+    <a class="ex-hero__back" href="/labs.html">← Virtual Lab</a>
+    <h1>Stratification and mixing</h1>
+    <p>See how sunshine, cooling, wind and fresh water layer the upper 200 metres of the ocean or stir it up. The calculations use a one-dimensional mixed-layer model of the kind used in ocean research since the 1980s.</p>
+  </div>
+</section>
+
+<section class="section section--white tank-sec sim-stratification">
+  <div class="wrap">
+    <div class="tank" data-strat>
+      <div class="tank__stage">
+        <canvas class="tank__cv" role="img" aria-label="A 200 metre water column coloured by temperature, from blue for cold to red for warm, beside profiles of temperature, salinity and density against depth. A dashed line marks the bottom of the mixed layer."></canvas>
+        <div class="tank__bar">
+          <button class="btn btn--sm" type="button" data-st-play aria-pressed="false">Pause</button>
+          <button class="btn btn--line btn--sm" type="button" data-st-restart>Restart</button>
+          <label class="tank__speed">Speed
+            <select id="st-speed">
+              <option value="1">1 hour per second</option>
+              <option value="6" selected>6 hours per second</option>
+              <option value="24">1 day per second</option>
+              <option value="72">3 days per second</option>
+            </select>
+          </label>
+        </div>
+        <p class="tank__note" data-st="note" aria-live="polite"></p>
+        <p class="tank__hint">Change the weather with the controls while the model runs. Grey lines show the starting profiles; the dashed line is the bottom of the mixed layer.</p>
+      </div>
+
+      <aside class="tank__ctrl">
+        <div class="tank__field">
+          <label for="st-profile">Starting profile</label>
+          <select id="st-profile">
+            <option value="winter">Winter, well mixed</option>
+            <option value="summer" selected>Summer, stratified</option>
+            <option value="tropical">Tropical</option>
+            <option value="estuary">Estuary, fresh water over salt water</option>
+          </select>
+          <small>Changing it restarts the model</small>
+        </div>
+        <div class="tank__field">
+          <label for="st-sun">Sunshine <output data-v="sun"></output></label>
+          <input id="st-sun" type="range" min="0" max="300" step="10" value="150">
+          <small>Daily mean sunlight entering the sea</small>
+        </div>
+        <label class="tank__check"><input id="st-day" type="checkbox"> Day–night cycle</label>
+        <div class="tank__field">
+          <label for="st-cool">Surface cooling <output data-v="cool"></output></label>
+          <input id="st-cool" type="range" min="0" max="300" step="10" value="100">
+          <small>Heat lost by evaporation, infrared radiation and contact with cold air</small>
+        </div>
+        <div class="tank__field">
+          <label for="st-wind">Wind speed <output data-v="wind"></output></label>
+          <input id="st-wind" type="range" min="0" max="25" step="1" value="6">
+          <small>At 10 m above the sea, blowing toward the east</small>
+        </div>
+        <div class="tank__field">
+          <label for="st-rain">Fresh water <output data-v="rain"></output></label>
+          <input id="st-rain" type="range" min="0" max="50" step="1" value="0">
+          <small>Rain or river water added at the surface</small>
+        </div>
+        <div class="tank__field">
+          <label for="st-lat">Latitude <output data-v="lat"></output></label>
+          <input id="st-lat" type="range" min="5" max="70" step="1" value="45">
+          <small>Sets how fast the Earth's rotation turns the current</small>
+        </div>
+
+        <dl class="tank__out">
+          <div><dt>Elapsed time</dt><dd data-st="time"></dd></div>
+          <div><dt>Surface temperature</dt><dd data-st="sst"></dd></div>
+          <div><dt>Mixed-layer depth</dt><dd data-st="mld"></dd></div>
+          <div><dt>Temperature at 100 m</dt><dd data-st="t100"></dd></div>
+          <div><dt>Density difference, 200 m minus surface</dt><dd data-st="drho"></dd></div>
+          <div><dt>Strongest stratification, N²</dt><dd data-st="n2"></dd></div>
+          <div><dt>Thermocline depth</dt><dd data-st="tc"></dd></div>
+          <div><dt>Mixed-layer current</dt><dd data-st="cur"></dd></div>
+          <div><dt>Inertial period at this latitude</dt><dd data-st="ip"></dd></div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section section--mist" id="try">
+  <div class="wrap">
+    <div class="head">
+      <h2>Guided experiments</h2>
+      <p>Each button loads a setup and starts the model. Watch the dashed line and the readouts, then change one setting and compare.</p>
+    </div>
+    <ol class="tries">
+      <li>
+        <h3>1. Summer heating builds a thermocline</h3>
+        <p>Start from a well-mixed winter column and turn on strong sunshine with a light wind. The wind can only stir the warm, light surface water down a short way, so a warm mixed layer forms above a sharp thermocline. This happens every spring in the North Atlantic and the North Sea.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"profile":"winter","sun":250,"cool":130,"wind":5,"rain":0,"lat":45,"day":false,"speed":24}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>2. A storm deepens the mixed layer</h3>
+        <p>A 20 m/s wind blows over a stratified summer column. The wind drives a fast current in the mixed layer, and the shear at its base mixes cooler water up from the thermocline. In under a day the mixed layer deepens by almost 20 m, and the surface cools as the deeper water mixes in.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"profile":"summer","sun":60,"cool":150,"wind":20,"rain":0,"lat":45,"day":false,"speed":6}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>3. Winter cooling drives convection</h3>
+        <p>With no sunshine and 250 W/m² of heat loss, the surface water becomes denser than the water below and sinks. Each week the mixed layer reaches further down, until the summer thermocline is gone. In the Labrador Sea and the Mediterranean, the same process mixes water down to more than 1000 m.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"profile":"summer","sun":0,"cool":250,"wind":6,"rain":0,"lat":45,"day":false,"speed":72}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>4. Fresh water floats</h3>
+        <p>Heavy rain on a mixed column makes a thin, fresher surface layer. Salinity has a strong effect on density, so a halocline forms that is much harder to mix than the temperature step in experiment 1. Try the estuary profile as well: there the density step is more than 15 kg/m³.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"profile":"winter","sun":160,"cool":110,"wind":5,"rain":40,"lat":45,"day":false,"speed":24}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>5. Earth's rotation limits wind mixing</h3>
+        <p>Run the same 12 m/s wind at 60° N and at 10° N and compare the mixed-layer depth after three days. The rotation turns the wind-driven current clockwise. After about half an inertial period the current flows against the wind, the shear stops growing and the mixed layer stops deepening. Near the equator that takes much longer, so the layer goes deeper.</p>
+        <div class="sim-stratification-pair">
+          <button class="btn btn--line btn--sm" type="button" data-preset='{"profile":"summer","sun":0,"cool":0,"wind":12,"rain":0,"lat":60,"day":false,"speed":6}'>Load at 60° N</button>
+          <button class="btn btn--line btn--sm" type="button" data-preset='{"profile":"summer","sun":0,"cool":0,"wind":12,"rain":0,"lat":10,"day":false,"speed":6}'>Load at 10° N</button>
+        </div>
+      </li>
+      <li>
+        <h3>6. Day and night</h3>
+        <p>In the tropics on a calm day, the sun warms a layer only a few metres thick in the afternoon. At night the surface cools, the warm layer sinks into the water below and the mixed layer deepens again. Watch the dashed line move up and down once a day.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"profile":"tropical","sun":240,"cool":200,"wind":3,"rain":0,"lat":10,"day":true,"speed":1}'>Load this setup</button>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="wrap">
+    <div class="head">
+      <h2>The physics behind it</h2>
+      <p>The model repeats the steps below every 10 simulated minutes on 200 levels, each 1 metre thick.</p>
+    </div>
+    <div class="phys">
+      <div>
+        <h3>Heat and fresh water at the surface</h3>
+        <p>Sunlight <i>Q</i><sub>sw</sub> is absorbed with depth: red light in the top metre, blue-green light over tens of metres. Cooling <i>Q</i><sub>out</sub> by evaporation, infrared radiation and contact with the air all comes out of the top level. Rain or river water <i>P</i> dilutes the salt in the top level.</p>
+        <p class="phys__eq">I(z) = Q<sub>sw</sub> [0.58 e<sup>−z/0.35</sup> + 0.42 e<sup>−z/23</sup>]<br>ΔT = −(1/ρ₀c<sub>p</sub>) ∂Q/∂z Δt<br>ΔS = −S P Δt / Δz</p>
+        <p>Here ρ₀ = 1025 kg/m³ and c<sub>p</sub> = 3990 J/(kg °C). 100 W/m² for one day warms a 10 m layer by about 0.2 °C.</p>
+      </div>
+      <div>
+        <h3>Equation of state: why salt matters</h3>
+        <p>Density depends on temperature and salinity. The model uses the standard seawater equation of state (EOS-80) at the surface pressure. Cooling 1 °C at 20 °C makes water about 0.26 kg/m³ denser; adding 1 unit of salinity makes it about 0.75 kg/m³ denser. A little fresh water therefore has a large effect.</p>
+        <p class="phys__eq">σ<sub>t</sub> = ρ(S, T, 0) − 1000 kg/m³<br>σ<sub>t</sub>(35, 25 °C) = 23.3   σ<sub>t</sub>(35, 5 °C) = 27.7</p>
+        <p>Stratification is measured by the buoyancy frequency <i>N</i>, with z pointing up. Typical values are 10⁻⁵ s⁻² in the deep ocean and 10⁻³ s⁻² or more in a sharp thermocline.</p>
+        <p class="phys__eq">N² = −(g/ρ₀) ∂ρ/∂z</p>
+      </div>
+      <div>
+        <h3>Wind and the Earth's rotation</h3>
+        <p>The wind stress τ pushes the mixed layer of depth <i>h</i>. At the same time the Coriolis effect turns the current clockwise in the northern hemisphere, once per inertial period 2π/<i>f</i>: 14 hours at 60° N, 69 hours at 10° N.</p>
+        <p class="phys__eq">τ = ρ<sub>air</sub> C<sub>d</sub> U<sub>10</sub>²<br>Δu = τ Δt / (ρ₀ h)<br>f = 2Ω sin(latitude)</p>
+        <p>With ρ<sub>air</sub> = 1.22 kg/m³ and C<sub>d</sub> = 1.3 × 10⁻³, a 20 m/s wind gives τ = 0.63 N/m².</p>
+      </div>
+      <div>
+        <h3>Richardson numbers: when does mixing happen</h3>
+        <p>Stratification resists mixing and shear (a change of current with depth) drives it. The model first mixes any dense water down until the column is stable. It then deepens the mixed layer while the bulk Richardson number is below 0.65, and partly mixes neighbouring levels where the gradient Richardson number is below 0.25.</p>
+        <p class="phys__eq">R<sub>b</sub> = g Δρ h / (ρ₀ |ΔV|²) &lt; 0.65<br>R<sub>g</sub> = g (∂ρ/∂z) / (ρ₀ |∂V/∂z|²) &lt; 0.25</p>
+        <p>Rotation matters here: once the current turns against the wind, |ΔV| stops growing and R<sub>b</sub> rises above 0.65.</p>
+      </div>
+    </div>
+    <div class="head sim-stratification-gap">
+      <h2>Why stratification matters</h2>
+    </div>
+    <div class="phys">
+      <div>
+        <h3>Nutrients and plankton</h3>
+        <p>Phytoplankton need light near the surface and nutrients that are stored in deep water. In spring, a new thermocline holds plankton in the light while winter-mixed nutrients are still there, and a bloom follows. By late summer the strong thermocline blocks the nutrient supply. Strong stratification also stops oxygen from reaching deep water, which contributes to low-oxygen zones such as those in the Baltic Sea and the Gulf of Mexico.</p>
+      </div>
+      <div>
+        <h3>Storms, hurricanes and fisheries</h3>
+        <p>A hurricane mixes cool water up from below and leaves a cold wake behind it. Where the warm layer is thin, this cooling cuts the hurricane's energy supply; over a deep warm layer, such as the Loop Current in the Gulf of Mexico, storms can intensify quickly. Fisheries depend on the same physics: the depth of the mixed layer and the thermocline sets where fish such as tuna feed and how productive shelf seas are.</p>
+      </div>
+    </div>
+    <p class="phys__note">Limitations: the model is one-dimensional, so there is no advection, upwelling or horizontal spreading of water, and inertial currents never lose energy. Surface fluxes are set directly rather than calculated from the weather, and the wind always blows from the west. It has no surface waves, Langmuir circulation or breaking-wave turbulence, no sea ice (water stops cooling at its freezing point) and no pressure effect on density. It is suitable for teaching; forecasts need a full three-dimensional ocean model.</p>
+  </div>
+</section>
+
+<section class="section section--mist ex-next">
+  <div class="wrap split">
+    <div>
+      <h2>Compare with real water temperature</h2>
+      <p class="lead">Buoys measure the sea temperature near the surface every hour, and satellites map the sea surface temperature every day. On Metocean you can see both, and watch the surface warm in summer and cool after a storm.</p>
+      <div class="btns">
+        <a class="btn" href="/metocean/">Open Metocean <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--line" href="/labs.html#exhibits">Other simulations</a>
+      </div>
+    </div>
+    <div>
+      <h3>For teachers</h3>
+      <ul class="ticks">
+        <li>Free to use in class, no account needed.</li>
+        <li>Works on a projector, laptop, tablet or phone.</li>
+        <li>The guided experiments can be used as ready-made demonstrations.</li>
+        <li>For an exercise sheet or a live session with an oceanographer, <a href="/labs.html#book">contact us</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script src="/assets/js/stratification.js?v=1" defer></script>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="wordmark" href="/"><span>Teri<b>Labs</b></span></a>
+        <p>Metocean brings the key coastal and ocean variables together in one live map. The Virtual Lab teaches ocean science with free simulations. And we build, calibrate and ship ocean instruments, so you can focus on the science.</p>
+        <p><a href="mailto:info@terilabs.org">info@terilabs.org</a></p>
+      </div>
+      <div>
+        <h4>What we do</h4>
+        <ul>
+          <li><a href="/metocean/">Metocean: live ocean &amp; weather map</a></li>
+          <li><a href="/work-with-us.html#data">Site dashboards, alerts &amp; data</a></li>
+          <li><a href="/instruments.html">Instrumentation</a></li>
+          <li><a href="/labs.html">Virtual Lab</a></li>
+          <li><a href="/field-notes/">Blog</a></li>
+          <li><a href="/grants.html">Builder Fund</a></li>
+          <li><a href="/second-life.html">Sensor Second Life</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Get involved</h4>
+        <ul>
+          <li><a href="/grants.html#pitch">Pitch an idea</a></li>
+          <li><a href="/second-life.html#donate">Donate equipment</a></li>
+          <li><a href="/support.html">Buy us a coffee</a></li>
+          <li><a href="/work-with-us.html">Data services, instruments &amp; workshops</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Follow</h4>
+        <ul>
+          <li><a href="https://www.linkedin.com/company/terilabs" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://x.com/Bernard_AirSea" rel="noopener">X</a></li>
+          <li><a href="https://www.facebook.com/profile.php?id=61555384577060" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.instagram.com/terilabsorg/" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.youtube.com/@terilabs" rel="noopener">YouTube</a></li>
+          <li><a href="/about.html">About us</a></li>
+          <li><a href="/credits.html">Credits</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 TeriLabs.</span>
+    </div>
+  </div>
+</footer>
+<script src="/assets/js/main.js?v=19" defer></script>
+</body>
+</html>

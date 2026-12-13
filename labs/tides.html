@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tides — Virtual Lab — TeriLabs</title>
+<meta name="description" content="A free interactive tide simulation. See how the Moon and Sun raise the tide, why there are spring and neap tides, and how real tides are predicted from harmonic constituents.">
+<meta name="theme-color" content="#021A33">
+<link rel="canonical" href="https://terilabs.org/labs/tides.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TeriLabs">
+<meta property="og:title" content="Tides — Virtual Lab — TeriLabs">
+<meta property="og:description" content="A free interactive tide simulation. See how the Moon and Sun raise the tide, why there are spring and neap tides, and how real tides are predicted from harmonic constituents.">
+<meta property="og:url" content="https://terilabs.org/labs/tides.html">
+<meta property="og:image" content="https://terilabs.org/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=69">
+</head>
+<body data-page="labs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="topbar">
+    <div class="wrap">
+      <span><b>TeriLabs</b> · Live ocean and coastal data, made easy to read</span>
+    </div>
+  </div>
+  <div class="wrap site-header__main">
+    <a class="wordmark" href="/" aria-label="TeriLabs home"><span>Teri<b>Labs</b></span><i></i><small>Ocean<br>Data</small></a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/metocean/" data-nav="metocean">Metocean</a>
+      <a href="/labs.html" data-nav="labs">Virtual Lab</a>
+      <a href="/instruments.html" data-nav="instruments">Instrumentation</a>
+      <a href="/field-notes/" data-nav="field-notes">Blog</a>
+      <a href="/get-involved.html" data-nav="involved">Get involved</a>
+      <a href="/about.html" data-nav="about">About</a>
+      <a href="/work-with-us.html#contact" class="btn" data-nav="work">Consultation</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="ex-hero">
+  <div class="wrap">
+    <a class="ex-hero__back" href="/labs.html">← Virtual Lab</a>
+    <h1>Tides</h1>
+    <p>See how the Moon and Sun raise the tide, why its range changes over a month, and how tide tables for real places are built from a few regular cycles called harmonic constituents.</p>
+  </div>
+</section>
+
+<section class="section section--white tank-sec">
+  <style>
+    .sim-tides .tank__cv { background: #fff; cursor: default; }
+    .sim-tides .tank__field small.sim-tides__appr { font-style: italic; }
+    .sim-tides .sim-tides__grp[hidden] { display: none; }
+    .sim-tides .sim-tides__sub { font-size: .8rem; font-weight: 600; color: var(--ink-2); text-transform: none; margin: 4px 0 10px; }
+    .sim-tides .tank__check small { color: var(--ink-2); }
+  </style>
+  <div class="wrap">
+    <div class="tank sim-tides" data-tank>
+      <div class="tank__stage">
+        <canvas class="tank__cv" role="img" aria-label="Top-down view over the North Pole: the Earth turns under two exaggerated ocean bulges raised by the Moon and Sun, beside a graph of sea level at the observer over 30 days"></canvas>
+        <div class="tank__bar">
+          <button class="btn btn--sm" type="button" data-td-play aria-pressed="false">Pause</button>
+          <button class="btn btn--line btn--sm" type="button" data-td-restart>Restart at day 0</button>
+          <label class="tank__speed">Speed
+            <select id="td-speed">
+              <option value="0.0416667">1 hour per second</option>
+              <option value="0.125">3 hours per second</option>
+              <option value="0.25" selected>6 hours per second</option>
+              <option value="0.5">12 hours per second</option>
+              <option value="1">1 day per second</option>
+            </select>
+          </label>
+          <span class="tank__ve" data-td="ve"></span>
+        </div>
+        <p class="tank__note" data-td="note" aria-live="polite"></p>
+        <p class="tank__hint" data-td="hint">Click or drag on the sea level graph to jump to a day. The yellow dot is the observer, turning with the Earth.</p>
+      </div>
+
+      <aside class="tank__ctrl">
+        <div class="tank__field">
+          <label for="td-mode">Mode</label>
+          <select id="td-mode">
+            <option value="moon" selected>Moon, Sun and Earth</option>
+            <option value="harm">Real places</option>
+          </select>
+          <small data-td="modehelp">The equilibrium tide: the tide the Moon and Sun would raise on an Earth covered by a deep ocean.</small>
+        </div>
+
+        <div class="sim-tides__grp" data-group="moon">
+          <div class="tank__field">
+            <label for="td-lat">Observer latitude <output data-v="lat"></output></label>
+            <input id="td-lat" type="range" min="0" max="70" step="1" value="45">
+            <small>Northern hemisphere; the southern hemisphere mirrors it</small>
+          </div>
+          <label class="tank__check"><input id="td-sun" type="checkbox" checked> Include the Sun</label>
+          <label class="tank__check"><input id="td-decl" type="checkbox" checked> Moon moves north and south (declination ±23°)</label>
+          <div class="tank__field">
+            <label for="td-sdec">Time of year (Sun's declination)</label>
+            <select id="td-sdec">
+              <option value="0" selected>Equinox, March or September (0°)</option>
+              <option value="23.44">June solstice (+23.4°)</option>
+              <option value="-23.44">December solstice (−23.4°)</option>
+            </select>
+          </div>
+          <dl class="tank__out">
+            <div><dt>Moon phase</dt><dd data-td="phase"></dd></div>
+            <div><dt>Next spring tide</dt><dd data-td="spring"></dd></div>
+            <div><dt>Today's range (one lunar day)</dt><dd data-td="range"></dd></div>
+            <div><dt>Diurnal inequality</dt><dd data-td="ineq"></dd></div>
+            <div><dt>Moon overhead again after</dt><dd data-td="lday"></dd></div>
+          </dl>
+        </div>
+
+        <div class="sim-tides__grp" data-group="harm" hidden>
+          <div class="tank__field">
+            <label for="td-place">Place</label>
+            <select id="td-place">
+              <option value="ne" selected>Semidiurnal, US Northeast harbour</option>
+              <option value="pnw">Mixed, Pacific Northwest</option>
+              <option value="gulf">Diurnal, northern Gulf of Mexico</option>
+              <option value="fundy">Very large range, Bay of Fundy</option>
+              <option value="custom">Custom</option>
+            </select>
+            <small class="sim-tides__appr">Amplitudes are approximate, for teaching.</small>
+          </div>
+          <div class="tank__field">
+            <label for="td-M2">M2, principal lunar <output data-v="M2"></output></label>
+            <input id="td-M2" type="range" min="0" max="6" step="0.01" value="1.37">
+            <small>Period 12.42 h (half a lunar day)</small>
+          </div>
+          <div class="tank__field">
+            <label for="td-S2">S2, principal solar <output data-v="S2"></output></label>
+            <input id="td-S2" type="range" min="0" max="3" step="0.01" value="0.22">
+            <small>Period 12.00 h (half a solar day)</small>
+          </div>
+          <div class="tank__field">
+            <label for="td-N2">N2, lunar elliptic <output data-v="N2"></output></label>
+            <input id="td-N2" type="range" min="0" max="3" step="0.01" value="0.31">
+            <small>Period 12.66 h (Moon's changing distance)</small>
+          </div>
+          <div class="tank__field">
+            <label for="td-K1">K1, lunisolar diurnal <output data-v="K1"></output></label>
+            <input id="td-K1" type="range" min="0" max="3" step="0.01" value="0.14">
+            <small>Period 23.93 h</small>
+          </div>
+          <div class="tank__field">
+            <label for="td-O1">O1, principal lunar diurnal <output data-v="O1"></output></label>
+            <input id="td-O1" type="range" min="0" max="3" step="0.01" value="0.11">
+            <small>Period 25.82 h</small>
+          </div>
+          <dl class="tank__out">
+            <div><dt>Form factor F = (K1 + O1) / (M2 + S2)</dt><dd data-td="F"></dd></div>
+            <div><dt>Tide type</dt><dd data-td="type"></dd></div>
+            <div><dt>Spring–neap period (M2 and S2)</dt><dd data-td="sn"></dd></div>
+            <div><dt>Largest range in 30 days</dt><dd data-td="maxr"></dd></div>
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section section--mist" id="try">
+  <div class="wrap">
+    <div class="head">
+      <h2>Guided experiments</h2>
+      <p>Each button loads a setup. Watch the graph and the readouts, then change one setting and compare.</p>
+    </div>
+    <ol class="tries">
+      <li>
+        <h3>1. Spring and neap tides</h3>
+        <p>When the Sun, Earth and Moon line up, at new and full Moon, their bulges add and the range is largest: spring tides. At first and last quarter the Sun's bulge partly cancels the Moon's: neap tides.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"moon","lat":30,"sun":true,"decl":false,"sdec":0,"speed":0.5,"t":0}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>2. Turn off the Sun</h3>
+        <p>With only the Moon, every tide has the same range and the spring–neap cycle disappears. The Sun's tide is 46% of the Moon's, so it is what makes the range change over two weeks.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"moon","lat":30,"sun":false,"decl":false,"sdec":0,"speed":0.5,"t":0}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>3. Two unequal tides a day</h3>
+        <p>At 45°N with the Moon far north of the equator, the observer passes close under one bulge and far from the other. One high tide is much higher than the next: the diurnal inequality. The Sun is switched off to show the Moon's effect alone.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"moon","lat":45,"sun":false,"decl":true,"sdec":0,"speed":0.125,"t":5.5}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>4. At the equator</h3>
+        <p>An observer on the equator sits midway between the north and south sides of the bulges, so the two daily high tides are equal even when the Moon is far north. Compare the inequality readout with experiment 3.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"moon","lat":0,"sun":false,"decl":true,"sdec":0,"speed":0.125,"t":5.5}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>5. A diurnal place</h3>
+        <p>In the northern Gulf of Mexico the basin barely responds to the twice-daily constituents, so there is one high and one low tide a day. The range is largest when the Moon is far north or south, about every 13.7 days, not at new and full Moon.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"harm","place":"gulf","speed":0.5,"t":0}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>6. Build a mixed tide</h3>
+        <p>This setup has only M2 and K1. Their sum gives two high tides a day of different heights, as on the Pacific coast of North America. Move the K1 slider up and down and watch the form factor and the 3-day graph.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"harm","place":"custom","amps":{"M2":1,"S2":0,"N2":0,"K1":0.6,"O1":0},"speed":0.125,"t":0}'>Load this setup</button>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="wrap">
+    <div class="head">
+      <h2>The physics behind it</h2>
+      <p>The first mode computes the equilibrium tide from the positions of the Moon and Sun; the second adds up harmonic constituents, the method used for tide tables.</p>
+    </div>
+    <div class="phys">
+      <div>
+        <h3>The tide-generating force</h3>
+        <p>The Moon pulls hardest on the side of the Earth nearest to it and least on the far side. Seen from the Earth's centre, the near-side water is pulled towards the Moon and the far-side water is left behind, so there are two bulges. The difference in pull across the Earth falls off with the cube of distance:</p>
+        <p class="phys__eq">F ≈ 2 G M a / r³</p>
+        <p>The Sun is 27 million times heavier than the Moon but 390 times further away. Its tidal force is therefore (2.7 × 10⁷) ÷ 390³ ≈ 0.46 of the Moon's.</p>
+      </div>
+      <div>
+        <h3>The equilibrium tide</h3>
+        <p>If the ocean adjusted instantly, its surface would follow the tidal potential. The first mode uses, with sea level <i>η</i> in cm:</p>
+        <p class="phys__eq">η = A<sub>m</sub>[(3/2)cos²ψ<sub>m</sub> − 1/2]<br>  + 0.46 A<sub>m</sub>[(3/2)cos²ψ<sub>s</sub> − 1/2]<br>cos ψ = sin φ sin δ + cos φ cos δ cos H</p>
+        <p>ψ is the angle between the observer and the point under the Moon or Sun, φ is latitude, δ declination and <i>H</i> hour angle. <i>A</i><sub>m</sub> = 27 cm, which gives a range of about 40 cm from the Moon alone and up to about 60 cm at spring tides. Because the Moon moves on in its orbit, it returns overhead every 24.84 h, not 24 h.</p>
+      </div>
+      <div>
+        <h3>Spring, neap and declination</h3>
+        <p>At new and full Moon the two bulges line up and the ranges add, 1 + 0.46; at the quarters they are at right angles and partly cancel, 1 − 0.46. Spring tides are therefore about 2.7 times larger than neap tides in the equilibrium tide. On real coasts springs usually arrive one or two days after new or full Moon.</p>
+        <p>When the Moon is north or south of the equator, the bulges are tilted. An observer away from the equator then passes closer to one bulge than the other, and the two daily tides differ: the diurnal inequality.</p>
+      </div>
+      <div>
+        <h3>Harmonic constituents</h3>
+        <p>The movements of the Moon and Sun can be split into regular cycles. Tide predictions add one cosine for each:</p>
+        <p class="phys__eq">η(t) = Σ A<sub>i</sub> cos(ω<sub>i</sub> t − g<sub>i</sub>)<br>1 / (1/12.0000 h − 1/12.4206 h) = 14.77 days</p>
+        <p>The amplitude <i>A</i> and phase <i>g</i> of each constituent are found from a year or more of tide gauge records. M2 and S2 drift in and out of step every 14.77 days, which is the spring–neap cycle. The form factor F compares the once-daily constituents with the twice-daily ones and classifies the tide.</p>
+      </div>
+    </div>
+    <div class="phys" style="margin-top:28px">
+      <div>
+        <h3>Why real tides differ</h3>
+        <p>The ocean cannot keep up with the equilibrium bulges. The tide moves as very long waves that travel at √(g h), reflect from coasts and resonate in ocean basins. The Earth's rotation turns them into waves that circle around amphidromic points, where the range of a constituent is close to zero; the North Sea has three for M2.</p>
+      </div>
+      <div>
+        <h3>Resonance and shelf amplification</h3>
+        <p>Where a basin's natural period is close to 12.4 h, the semidiurnal tide resonates, and shallow shelves and narrowing bays concentrate it further. The Bay of Fundy and the Gulf of Maine together have a natural period of about 13 h, and the range at the head of the bay reaches about 16 m, more than 30 times the equilibrium tide. In the Gulf of Mexico the basin responds weakly to the semidiurnal tide, so the diurnal constituents dominate.</p>
+      </div>
+    </div>
+    <p class="phys__note">Limitations: the first mode shows the equilibrium tide only, with circular orbits, a fixed Moon declination cycle and no response of the solid Earth or the ocean basins. The second mode uses five constituents with approximate amplitudes and illustrative phases, not values for a particular tide gauge. It leaves out shallow-water constituents such as M4, which distort the tide in estuaries, as well as long-period constituents and weather effects such as storm surge.</p>
+  </div>
+</section>
+
+<section class="section section--mist ex-next">
+  <div class="wrap split">
+    <div>
+      <h2>Compare with real tide gauges</h2>
+      <p class="lead">Tide gauges measure the real tide, including the effects of basins, coasts and weather. On Metocean you can open a tide gauge and compare its observations with the harmonic prediction for that place.</p>
+      <div class="btns">
+        <a class="btn" href="/metocean/">Open Metocean <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--line" href="/labs.html#exhibits">Other simulations</a>
+      </div>
+    </div>
+    <div>
+      <h3>For teachers</h3>
+      <ul class="ticks">
+        <li>Free to use in class, no account needed.</li>
+        <li>Works on a projector, laptop, tablet or phone.</li>
+        <li>The guided experiments can be used as ready-made demonstrations.</li>
+        <li>For an exercise sheet or a live session with an engineer, <a href="/labs.html#book">contact us</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script src="/assets/js/tides.js?v=1" defer></script>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="wordmark" href="/"><span>Teri<b>Labs</b></span></a>
+        <p>Metocean brings the key coastal and ocean variables together in one live map. The Virtual Lab teaches ocean science with free simulations. And we build, calibrate and ship ocean instruments, so you can focus on the science.</p>
+        <p><a href="mailto:info@terilabs.org">info@terilabs.org</a></p>
+      </div>
+      <div>
+        <h4>What we do</h4>
+        <ul>
+          <li><a href="/metocean/">Metocean: live ocean &amp; weather map</a></li>
+          <li><a href="/work-with-us.html#data">Site dashboards, alerts &amp; data</a></li>
+          <li><a href="/instruments.html">Instrumentation</a></li>
+          <li><a href="/labs.html">Virtual Lab</a></li>
+          <li><a href="/field-notes/">Blog</a></li>
+          <li><a href="/grants.html">Builder Fund</a></li>
+          <li><a href="/second-life.html">Sensor Second Life</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Get involved</h4>
+        <ul>
+          <li><a href="/grants.html#pitch">Pitch an idea</a></li>
+          <li><a href="/second-life.html#donate">Donate equipment</a></li>
+          <li><a href="/support.html">Buy us a coffee</a></li>
+          <li><a href="/work-with-us.html">Data services, instruments &amp; workshops</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Follow</h4>
+        <ul>
+          <li><a href="https://www.linkedin.com/company/terilabs" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://x.com/Bernard_AirSea" rel="noopener">X</a></li>
+          <li><a href="https://www.facebook.com/profile.php?id=61555384577060" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.instagram.com/terilabsorg/" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.youtube.com/@terilabs" rel="noopener">YouTube</a></li>
+          <li><a href="/about.html">About us</a></li>
+          <li><a href="/credits.html">Credits</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 TeriLabs.</span>
+    </div>
+  </div>
+</footer>
+<script src="/assets/js/main.js?v=19" defer></script>
+</body>
+</html>

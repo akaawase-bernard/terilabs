@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metocean — live ocean, weather and coastal conditions in one map — TeriLabs</title>
+<meta name="description" content="Weather, wind, waves, currents, water temperature, tides and coastal flooding in one free map. Live data from NOAA, the National Weather Service, NDBC buoys and USGS.">
+<meta name="theme-color" content="#021A33">
+<link rel="canonical" href="https://terilabs.org/metocean/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TeriLabs">
+<meta property="og:title" content="Metocean — live ocean, weather and coastal conditions in one map — TeriLabs">
+<meta property="og:description" content="Weather, wind, waves, currents, water temperature, tides and coastal flooding in one free map. Live data from NOAA, the National Weather Service, NDBC buoys and USGS.">
+<meta property="og:url" content="https://terilabs.org/metocean/">
+<meta property="og:image" content="https://terilabs.org/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=69">
+</head>
+<body data-page="metocean">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="topbar">
+    <div class="wrap">
+      <span><b>TeriLabs</b> · Live ocean and coastal data, made easy to read</span>
+    </div>
+  </div>
+  <div class="wrap site-header__main">
+    <a class="wordmark" href="/" aria-label="TeriLabs home"><span>Teri<b>Labs</b></span><i></i><small>Ocean<br>Data</small></a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/metocean/" data-nav="metocean">Metocean</a>
+      <a href="/labs.html" data-nav="labs">Virtual Lab</a>
+      <a href="/instruments.html" data-nav="instruments">Instrumentation</a>
+      <a href="/field-notes/" data-nav="field-notes">Blog</a>
+      <a href="/get-involved.html" data-nav="involved">Get involved</a>
+      <a href="/about.html" data-nav="about">About</a>
+      <a href="/work-with-us.html#contact" class="btn" data-nav="work">Consultation</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="article-hero cz-hero">
+  <div class="wrap cz-hero__grid">
+    <div class="cz-hero__copy">
+      <span class="kicker kicker--pill">Free · Live</span>
+      <h1>Metocean</h1>
+      <p class="lead">Everything you check before going on or near the water, in one map: weather, wind, waves, currents, water temperature, tides, surge and flooding. Live buoys and gauges, and forecasts for any spot you click.</p>
+      <div class="btns cz-hero__cta">
+        <a class="btn" href="#coast-finder">Open the map</a>
+        <button class="btn btn--ghost" type="button" data-tour><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Take the 2-minute tour</button>
+      </div>
+      <details class="cz-vars"><summary>See every variable on Metocean</summary><div id="cz-vars"></div></details>
+    </div>
+    <aside class="cz-live" id="cz-live" aria-label="Live data summary">
+      <div class="cz-live__nums">
+        <div><b id="cz-n-vars">–</b><span>variables</span></div>
+        <div><b id="cz-n-places">–</b><span>stations &amp; forecast points</span></div>
+        <div><b id="cz-n-layers">–</b><span>map layers</span></div>
+      </div>
+      <span class="cz-live__kicker"><i class="cz-live__dot" aria-hidden="true"></i>Right now</span>
+      <ul class="cz-live__now" id="cz-now"><li class="cz-live__wait">Loading live conditions…</li></ul>
+      <small class="cz-live__upd" id="cz-live-upd"></small>
+    </aside>
+  </div>
+</section>
+
+<section class="section section--white" style="padding-top:0">
+  <div class="wrap">
+    <div class="cz-finder" id="coast-finder" data-src="/assets/data/coast-stations.json">
+      <h2 class="cz-finder__title">Conditions near you</h2>
+      <div class="cz-finder__bar">
+        <label class="skip" for="cz-q">Search places</label>
+        <input class="cz-input" id="cz-q" type="search" placeholder="Town, buoy, channel or station, e.g. Chatham, Nantucket Sound, 44013" autocomplete="off">
+        <button class="btn" type="button" id="cz-near">Use my location</button>
+      </div>
+      <div class="cz-mapwrap">
+        <div class="cz-explore">
+          <aside class="cz-side" id="cz-side" aria-live="polite">
+            <div class="cz-side__intro">
+              <span class="cz-side__kicker">What's on this map</span>
+              <h3>Ocean and weather data, all in one place</h3>
+            </div>
+            <ul class="cz-avail" id="cz-avail"></ul>
+            <div class="cz-side__demo">
+              <span class="cz-side__kicker">Try it</span>
+              <p>Open an example, or click anywhere on the water for the weather and sea forecast there.</p>
+              <div class="cz-side__try">
+                <button type="button" data-demo="8447930">Woods Hole, MA</button>
+                <button type="button" data-demo="8518750">The Battery, NY</button>
+                <button type="button" data-demo="buoy:44020">Nantucket Sound buoy</button>
+                <button type="button" data-demo="cur:COD0911">Woods Hole Strait current</button>
+                <button type="button" data-demo="wx:41.45,-70.3">Forecast: Nantucket Sound</button>
+                <button type="button" data-demo="over:hfr:39.6,-73.6,7">Measured currents: New Jersey</button>
+                <button type="button" data-demo="wx:26.7,-80.04">Rip currents: Palm Beach</button>
+                <button type="button" data-demo="over:whale:41.3,-70.2,7">Whale zones: New England</button>
+                <button type="button" data-demo="over:hab:26.9,-82.4,8">Red tide: SW Florida</button>
+                <button type="button" data-demo="over:shell:41.1,-72.6,9">Shellfish closures: Long Island Sound</button>
+                <button type="button" data-demo="over:fwave:38,-70,5">Wave forecast: Atlantic</button>
+                <button type="button" data-demo="over:fronts:39.5,-71.5,7">Temperature breaks: Gulf Stream</button>
+                <button type="button" data-demo="over:depth:41.4,-70.0,9">Water depth: Nantucket Shoals</button>
+                <button type="button" data-demo="over:slr:42.355,-71.05,13">Sea level rise +3 ft: Boston</button>
+                <button type="button" data-demo="over:ice:67,-162,4">Sea ice: Alaska</button>
+                <button type="button" data-demo="over:surge:40.6,-73.4,7">Storm surge: New York Bight</button>
+                <button type="button" data-demo="over:boat:41.523,-70.672,14">Boating: Woods Hole</button>
+              </div>
+            </div>
+            <div class="cz-side__view">
+              <span class="cz-side__kicker" id="cz-inview-h">Stations in view</span>
+              <ul class="cz-inview" id="cz-inview"></ul>
+            </div>
+          </aside>
+          <div class="cz-map" id="cz-map" role="region" aria-label="Map of ocean and weather stations. Click anywhere for the forecast there."></div>
+        </div>
+        <div class="cz-key">
+          <div class="cz-key__row cz-key__status">
+            <span><i class="cz-m__d ci is-none"></i>No flooding</span>
+            <span><i class="cz-m__d ci is-action"></i>Near flood level</span>
+            <span><i class="cz-m__d ci is-minor"></i>Minor</span>
+            <span><i class="cz-m__d ci is-moderate"></i>Moderate</span>
+            <span><i class="cz-m__d ci is-major"></i>Major</span>
+            <span><i class="cz-m__d ci is-unknown"></i>No flood levels</span>
+            <span class="cz-key__size"><i class="cz-key__rb"></i>Buoy colour: wave height, 0 to 20+ ft (wind, 0 to 40+ kn, where a buoy has no wave sensor)</span>
+          </div>
+          <div class="cz-key__row">
+            <label><input type="checkbox" data-layer="noaa" checked><i class="cz-m__d ci is-unknown"></i>NOAA tide &amp; lake gauge</label>
+            <label><input type="checkbox" data-layer="usgs" checked><i class="cz-m__d sq is-unknown"></i>USGS gauge (bays, rivers)</label>
+            <label><input type="checkbox" data-layer="buoy" checked><i class="cz-m__d dm"></i>Buoy or weather station</label>
+            <label><input type="checkbox" data-layer="cur" checked><i class="cz-key__cur"></i>Current prediction</label>
+            <label><input type="checkbox" data-layer="tide" checked><i class="cz-key__tp"></i>Tide forecast point <small id="cz-zoomhint">(zoom in)</small></label>
+          </div>
+          <div class="cz-key__row cz-key__over">
+            <b>Overlays:</b>
+            <label><input type="checkbox" data-over="warn">NWS warnings</label>
+            <label><input type="checkbox" data-over="radar">Rain radar</label>
+            <label><input type="checkbox" data-over="clouds">Clouds (satellite)</label>
+            <label><input type="checkbox" data-over="sst" checked>Sea surface temperature</label>
+            <label><input type="checkbox" data-over="hfr">Measured surface currents</label>
+            <label><input type="checkbox" data-over="fwind">Wind forecast (7 days)</label>
+            <label><input type="checkbox" data-over="fwave">Wave forecast (7 days)</label>
+            <label><input type="checkbox" data-over="curfc">Current forecast (model)</label>
+            <label><input type="checkbox" data-over="fronts">Temperature breaks</label>
+            <label><input type="checkbox" data-over="chl">Chlorophyll</label>
+            <label><input type="checkbox" data-over="depth">Water depth</label>
+            <label><input type="checkbox" data-over="lightning">Lightning</label>
+            <label><input type="checkbox" data-over="surge">Storm surge forecast</label>
+            <label><input type="checkbox" data-over="boat">Boating: buoys, lights, wrecks, marinas</label>
+            <label><input type="checkbox" data-over="slr">Sea level rise</label>
+            <label><input type="checkbox" data-over="ice">Sea &amp; lake ice</label>
+            <label><input type="checkbox" data-over="tc" checked>Hurricanes</label>
+            <label><input type="checkbox" data-over="chart">Nautical chart</label>
+            <label><input type="checkbox" data-over="whale">Whale speed zones</label>
+            <label><input type="checkbox" data-over="hab">Red tide (Florida)</label>
+            <label><input type="checkbox" data-over="shell">Shellfish closures</label>
+            <label><input type="checkbox" data-over="ship">Ship traffic</label>
+          </div>
+          <div class="cz-key__legends" id="cz-legends"></div>
+          <small class="cz-key__upd" id="cz-updated"></small>
+        </div>
+      </div>
+      <div class="cz-fly">
+        <span>Jump to:</span>
+        <button type="button" data-fly="41.68,-70.25,9">Cape Cod &amp; Islands</button>
+        <button type="button" data-fly="42.3,-70.9,8">Massachusetts Bay</button>
+        <button type="button" data-fly="38.5,-75.5,6">Mid-Atlantic</button>
+        <button type="button" data-fly="32.0,-80.5,6">Southeast</button>
+        <button type="button" data-fly="27.5,-82,6">Florida</button>
+        <button type="button" data-fly="29.3,-91,6">Gulf Coast</button>
+        <button type="button" data-fly="40,-123,5">West Coast</button>
+        <button type="button" data-fly="44.8,-84.5,6">Great Lakes</button>
+        <button type="button" data-fly="20.8,-157.5,7">Hawaii</button>
+        <button type="button" data-fly="59,-150,5">Alaska</button>
+        <button type="button" data-fly="18.2,-66.2,8">Puerto Rico &amp; USVI</button>
+      </div>
+      <p class="cz-finder__msg small" id="cz-msg" aria-live="polite"></p>
+      <ul class="cz-results" id="cz-results"></ul>
+    </div>
+
+    <div class="cz-steps">
+      <div><span class="cz-steps__n">1</span><h3>Pick a spot</h3><p>Click a buoy for waves, wind and water temperature, a gauge for water level and flooding, a cyan dot for currents, or anywhere on the water for the weather and sea forecast.</p></div>
+      <div><span class="cz-steps__n">2</span><h3>See now and what's next</h3><p>Live readings sit next to the forecast: wind and gusts, wave height and period, rain chance, slack water and the next high tide, checked against official flood levels.</p></div>
+      <div><span class="cz-steps__n">3</span><h3>Plan around it</h3><p>Pick the weather window, time the tide and current, move gear before the water comes up. Official National Weather Service alerts are shown first whenever they are in effect.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="rules">
+  <div class="wrap split">
+    <div>
+      <span class="kicker">Fishing, shellfish &amp; sharks</span>
+      <h2>The rules for your water</h2>
+      <p class="lead">Size and bag limits, seasons and shellfish closures are set by each state, and by NOAA Fisheries in federal waters. Live shellfish open/closed areas for 10 states are on the map (switch on "Shellfish closures"). Size and bag limits are only published as state web pages, so pick your state for the official links. Clicking a spot on the map shows them too.</p>
+      <label class="skip" for="cz-rules-state">State or territory</label>
+      <select class="cz-input cz-rules__pick" id="cz-rules-state"><option>Loading…</option></select>
+      <div id="cz-rules-out"></div>
+    </div>
+    <div>
+      <h3>Federal waters (3 to 200 miles out)</h3>
+      <ul class="cz-rules" id="cz-rules-fed"></ul>
+      <h3>Sharks</h3>
+      <div id="cz-rules-sharks"><p>Loading…</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--mist" id="alerts">
+  <div class="wrap split">
+    <div>
+      <span class="kicker">Coming next</span>
+      <h2>Alerts for your exact place</h2>
+      <p class="lead">The forecast pages stay free. We're building paid alerts for people who can't afford to be surprised by the water.</p>
+      <ul class="cz-list">
+        <li><b>Text and email alerts</b> when a high tide is forecast to reach the level you choose: your driveway, your dock, your farm gear.</li>
+        <li><b>Many sites in one view</b> for marinas, farms, contractors and towns.</li>
+        <li><b>History and data downloads</b> for reports, permits and insurance.</li>
+        <li><b>A calibrated sensor at your site</b>, built and maintained by TeriLabs, where no existing gauge is close enough.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="cz-wait">
+        <h3>Join the alerts waitlist</h3>
+        <p>Tell us where and who you are. It helps us decide what to build first.</p>
+        <form class="cz-form" data-form="flood-alerts" data-success="Thanks, you're on the list. We'll email you when alerts open." action="" method="post">
+          <label for="w-email">Email</label>
+          <input id="w-email" type="email" name="email" required placeholder="you@example.com">
+          <label for="w-place">Your town or nearest tide station</label>
+          <input id="w-place" type="text" name="place" placeholder="e.g. Norfolk, VA">
+          <label for="w-who">You are</label>
+          <select id="w-who" name="who">
+            <option>A homeowner or resident</option>
+            <option>A marina, harbor or boat owner</option>
+            <option>A shellfish or fish farm</option>
+            <option>A marine or coastal business</option>
+            <option>A town, county or agency</option>
+            <option>A researcher or educator</option>
+            <option>Other</option>
+          </select>
+          <button class="btn" type="submit">Join the waitlist</button>
+        </form>
+        <div class="form-status" role="status"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap prose">
+    <h2>Where the data comes from</h2>
+    <p>Weather, wind and wave forecasts and marine forecasts come from the <a href="https://www.weather.gov/" rel="noopener">US National Weather Service</a>. Buoy and coastal station readings (waves, wind, water and air temperature, pressure) come from the <a href="https://www.ndbc.noaa.gov/" rel="noopener">NOAA National Data Buoy Center</a> and its partners worldwide. Tide and current predictions, water levels and flood levels come from the <a href="https://tidesandcurrents.noaa.gov/" rel="noopener">NOAA Center for Operational Oceanographic Products and Services</a>. Bay and tidal-river readings come from the <a href="https://waterdata.usgs.gov/" rel="noopener">US Geological Survey</a> (provisional data). Coastal flood alerts come from the <a href="https://www.weather.gov/" rel="noopener">US National Weather Service</a>. Heights are in feet above mean lower low water (MLLW), the usual zero for tide tables.</p>
+    <p>Where the National Weather Service has set flood levels for a station we use them. Otherwise we use NOAA's nationwide high-tide flooding levels.</p>
+    <blockquote>This tool is guidance, not an official warning. Always follow National Weather Service warnings and local emergency officials.</blockquote>
+  </div>
+</section>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+<script src="/assets/js/coast.js?v=34" defer></script>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="wordmark" href="/"><span>Teri<b>Labs</b></span></a>
+        <p>Metocean brings the key coastal and ocean variables together in one live map. The Virtual Lab teaches ocean science with free simulations. And we build, calibrate and ship ocean instruments, so you can focus on the science.</p>
+        <p><a href="mailto:info@terilabs.org">info@terilabs.org</a></p>
+      </div>
+      <div>
+        <h4>What we do</h4>
+        <ul>
+          <li><a href="/metocean/">Metocean: live ocean &amp; weather map</a></li>
+          <li><a href="/work-with-us.html#data">Site dashboards, alerts &amp; data</a></li>
+          <li><a href="/instruments.html">Instrumentation</a></li>
+          <li><a href="/labs.html">Virtual Lab</a></li>
+          <li><a href="/field-notes/">Blog</a></li>
+          <li><a href="/grants.html">Builder Fund</a></li>
+          <li><a href="/second-life.html">Sensor Second Life</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Get involved</h4>
+        <ul>
+          <li><a href="/grants.html#pitch">Pitch an idea</a></li>
+          <li><a href="/second-life.html#donate">Donate equipment</a></li>
+          <li><a href="/support.html">Buy us a coffee</a></li>
+          <li><a href="/work-with-us.html">Data services, instruments &amp; workshops</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Follow</h4>
+        <ul>
+          <li><a href="https://www.linkedin.com/company/terilabs" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://x.com/Bernard_AirSea" rel="noopener">X</a></li>
+          <li><a href="https://www.facebook.com/profile.php?id=61555384577060" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.instagram.com/terilabsorg/" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.youtube.com/@terilabs" rel="noopener">YouTube</a></li>
+          <li><a href="/about.html">About us</a></li>
+          <li><a href="/credits.html">Credits</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 TeriLabs.</span>
+    </div>
+  </div>
+</footer>
+<script src="/assets/js/main.js?v=19" defer></script>
+</body>
+</html>

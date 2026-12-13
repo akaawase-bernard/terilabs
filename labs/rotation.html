@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earth's rotation and currents — Virtual Lab — TeriLabs</title>
+<meta name="description" content="A free interactive rotating table and ocean model that shows how the Earth's rotation deflects moving water and makes surface currents turn in inertial circles.">
+<meta name="theme-color" content="#021A33">
+<link rel="canonical" href="https://terilabs.org/labs/rotation.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TeriLabs">
+<meta property="og:title" content="Earth's rotation and currents — Virtual Lab — TeriLabs">
+<meta property="og:description" content="A free interactive rotating table and ocean model that shows how the Earth's rotation deflects moving water and makes surface currents turn in inertial circles.">
+<meta property="og:url" content="https://terilabs.org/labs/rotation.html">
+<meta property="og:image" content="https://terilabs.org/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=69">
+</head>
+<body data-page="labs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="topbar">
+    <div class="wrap">
+      <span><b>TeriLabs</b> · Live ocean and coastal data, made easy to read</span>
+    </div>
+  </div>
+  <div class="wrap site-header__main">
+    <a class="wordmark" href="/" aria-label="TeriLabs home"><span>Teri<b>Labs</b></span><i></i><small>Ocean<br>Data</small></a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="/metocean/" data-nav="metocean">Metocean</a>
+      <a href="/labs.html" data-nav="labs">Virtual Lab</a>
+      <a href="/instruments.html" data-nav="instruments">Instrumentation</a>
+      <a href="/field-notes/" data-nav="field-notes">Blog</a>
+      <a href="/get-involved.html" data-nav="involved">Get involved</a>
+      <a href="/about.html" data-nav="about">About</a>
+      <a href="/work-with-us.html#contact" class="btn" data-nav="work">Consultation</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<style>
+  .sim-rotation [hidden] { display: none !important; }
+  .sim-rotation .tank__cv { background: #F5F7FA; cursor: default; border: 1px solid #DCE3EB; }
+  .sim-rotation .rt-views { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sim-rotation .rt-views .tank__cv { aspect-ratio: 1 / 1; }
+  .sim-rotation .rt-ocean { aspect-ratio: 16 / 10; }
+  .sim-rotation .rt-mode { display: flex; flex-direction: column; border: 1px solid #DCE3EB; border-radius: 6px; overflow: hidden; margin-bottom: 20px; background: #fff; }
+  .sim-rotation .rt-mode button { flex: 1; border: 0; background: none; padding: 9px 12px; text-align: left; font: 600 .86rem var(--text); color: var(--ink-2); cursor: pointer; line-height: 1.25; }
+  .sim-rotation .rt-mode button + button { border-top: 1px solid #DCE3EB; }
+  .sim-rotation .rt-mode button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  @media (max-width: 600px) {
+    .sim-rotation .rt-views { grid-template-columns: 1fr; }
+    .sim-rotation .rt-ocean { aspect-ratio: 1 / 1; }
+  }
+  .wt-poster .sim-rotation .rt-views { gap: 0; }
+  .wt-poster .sim-rotation .rt-views .tank__cv { aspect-ratio: auto; height: 100vh; border: 0; border-radius: 0; }
+  .wt-poster .sim-rotation .rt-views .tank__cv + .tank__cv { border-left: 1px solid #DCE3EB; }
+</style>
+
+<section class="ex-hero">
+  <div class="wrap">
+    <a class="ex-hero__back" href="/labs.html">← Virtual Lab</a>
+    <h1>Earth's rotation and currents</h1>
+    <p>A puck sliding in a straight line across a turning table appears to curve when seen from the table. The same effect, the Coriolis effect, turns ocean currents and winds on the rotating Earth.</p>
+  </div>
+</section>
+
+<section class="section section--white tank-sec sim-rotation">
+  <div class="wrap">
+    <div class="tank" data-rot>
+      <div class="tank__stage">
+        <div class="rt-views" data-for="table">
+          <canvas class="tank__cv" data-cv="in" role="img" aria-label="Rotating table seen from above by an observer who is not rotating: the table turns while the puck slides in a straight line"></canvas>
+          <canvas class="tank__cv" data-cv="rot" role="img" aria-label="The same rotating table seen by an observer turning with it: the puck's path curves"></canvas>
+        </div>
+        <canvas class="tank__cv rt-ocean" data-cv="ocean" data-for="ocean" role="img" aria-label="Top view of the ocean surface with a drifter track that turns in inertial circles after the wind stops, with a kilometre scale and a north arrow" hidden></canvas>
+        <div class="tank__bar">
+          <button class="btn btn--sm" type="button" data-rt-launch data-for="table">Launch</button>
+          <button class="btn btn--line btn--sm" type="button" data-rt-play aria-pressed="false">Pause</button>
+          <button class="btn btn--line btn--sm" type="button" data-rt-reset>Reset</button>
+          <label class="tank__speed" data-for="table">Speed
+            <select id="rt-speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>Real time</option></select>
+          </label>
+          <span class="tank__ve" data-rt="ve"></span>
+        </div>
+        <canvas class="tank__gauge" data-for="ocean" aria-label="East and north components of the current over the last 72 hours" hidden></canvas>
+        <p class="tank__note" data-rt="note" aria-live="polite"></p>
+        <p class="tank__hint" data-rt="hint"></p>
+      </div>
+
+      <aside class="tank__ctrl">
+        <div class="rt-mode" role="group" aria-label="Simulation">
+          <button type="button" data-mode="table" aria-pressed="true">Rotating table</button>
+          <button type="button" data-mode="ocean" aria-pressed="false">Inertial oscillations in the ocean</button>
+        </div>
+
+        <div data-for="table">
+          <div class="tank__field">
+            <label for="rt-rpm">Rotation rate <output data-v="rpm"></output></label>
+            <input id="rt-rpm" type="range" min="-20" max="20" step="1" value="10">
+            <small>Positive is anticlockwise seen from above, like the Earth seen from above the North Pole</small>
+          </div>
+          <div class="tank__field">
+            <label for="rt-v">Launch speed <output data-v="v"></output></label>
+            <input id="rt-v" type="range" min="0.1" max="2" step="0.05" value="0.5">
+            <small>Speed of the puck relative to the table</small>
+          </div>
+          <div class="tank__field">
+            <label for="rt-dir">Launch direction <output data-v="dir"></output></label>
+            <input id="rt-dir" type="range" min="-90" max="90" step="5" value="0">
+            <small>0° aims along the reference line on the table</small>
+          </div>
+          <div class="tank__field">
+            <label for="rt-pos">Launch position</label>
+            <select id="rt-pos">
+              <option value="centre" selected>Centre of the table</option>
+              <option value="edge">Edge of the table</option>
+            </select>
+          </div>
+          <dl class="tank__out">
+            <div><dt>Rotation period</dt><dd data-rt="period"></dd></div>
+            <div><dt>Coriolis parameter of the table, f = 2Ω</dt><dd data-rt="ftab"></dd></div>
+            <div><dt>Deflection seen from the table</dt><dd data-rt="defl"></dd></div>
+            <div><dt>Puck speed seen from above</dt><dd data-rt="uin"></dd></div>
+          </dl>
+        </div>
+
+        <div data-for="ocean" hidden>
+          <div class="tank__field">
+            <label for="rt-lat">Latitude <output data-v="lat"></output></label>
+            <input id="rt-lat" type="range" min="-80" max="80" step="1" value="45">
+            <small data-rt="latnote"></small>
+          </div>
+          <div class="tank__field">
+            <label for="rt-U">Current speed <output data-v="U"></output></label>
+            <input id="rt-U" type="range" min="0.05" max="1" step="0.05" value="0.2">
+            <small>Surface current left when the wind stops</small>
+          </div>
+          <div class="tank__field">
+            <label for="rt-tsp">Simulation speed</label>
+            <select id="rt-tsp">
+              <option value="1">1 hour per second</option>
+              <option value="2" selected>2 hours per second</option>
+              <option value="4">4 hours per second</option>
+              <option value="8">8 hours per second</option>
+            </select>
+          </div>
+          <label class="tank__check"><input id="rt-drift" type="checkbox"> Add a steady current of 3 cm/s to the east</label>
+          <dl class="tank__out">
+            <div><dt>Coriolis parameter, f = 2Ω sin φ</dt><dd data-rt="f"></dd></div>
+            <div><dt>Inertial period, T = 2π / f</dt><dd data-rt="T"></dd></div>
+            <div><dt>Circle radius, r = U / f</dt><dd data-rt="r"></dd></div>
+            <div><dt>Rotation sense</dt><dd data-rt="sense"></dd></div>
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section section--mist" id="try">
+  <div class="wrap">
+    <div class="head">
+      <h2>Guided experiments</h2>
+      <p>Each button loads a setup and starts it. Compare the two views of the table, then change one setting at a time.</p>
+    </div>
+    <ol class="tries">
+      <li>
+        <h3>1. Table not rotating</h3>
+        <p>With the table still, the two views are the same. The puck slides from the edge across the centre in a straight line, because nothing pushes it sideways.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"table","rpm":0,"v":0.5,"dir":0,"pos":"edge"}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>2. Anticlockwise rotation</h3>
+        <p>The table turns anticlockwise at 10 rev/min and the puck is launched from the centre. Seen from above, it still moves in a straight line. Seen from the table, its path bends to the right, as moving water and air do in the Northern Hemisphere.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"table","rpm":10,"v":0.5,"dir":0,"pos":"centre"}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>3. Faster rotation</h3>
+        <p>The same launch on a table turning twice as fast, at 20 rev/min. The grey path is the 10 rev/min result for comparison. The table turns further while the puck crosses it, so the curve is tighter.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"table","rpm":20,"v":0.5,"dir":0,"pos":"centre","compare":10}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>4. Clockwise rotation</h3>
+        <p>Turning the table clockwise is like looking at the Earth from above the South Pole. Seen from the table, the puck is now deflected to the left, as currents and winds are in the Southern Hemisphere.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"table","rpm":-10,"v":0.5,"dir":0,"pos":"centre"}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>5. Inertial circles at 45° N</h3>
+        <p>A storm has pushed the surface water to the east at 0.2 m/s, and then the wind stops. The current keeps its speed but turns clockwise, completing a circle of about 1.9 km radius every 16.9 hours.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"ocean","lat":45,"U":0.2,"tsp":2,"drift":false}'>Load this setup</button>
+      </li>
+      <li>
+        <h3>6. Near the pole and at low latitude</h3>
+        <p>At 80° N the circle takes 12.2 hours and has a radius of 1.4 km. Now drag the latitude to 10° N: the period grows to 69 hours and the radius to 7.9 km, because f is much smaller near the equator.</p>
+        <button class="btn btn--line btn--sm" type="button" data-preset='{"mode":"ocean","lat":80,"U":0.2,"tsp":4,"drift":false}'>Load this setup</button>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--white">
+  <div class="wrap">
+    <div class="head">
+      <h2>The physics behind it</h2>
+      <p>Both simulations use the equations below; the table is computed exactly in the non-rotating frame and then turned into the table's frame.</p>
+    </div>
+    <div class="phys">
+      <div>
+        <h3>The Coriolis acceleration</h3>
+        <p>In a frame that rotates at rate <i>Ω</i>, a body moving at velocity <i>u</i> has an apparent acceleration at right angles to its motion. Nothing pushes it; the frame turns underneath it.</p>
+        <p class="phys__eq">a = −2 Ω × u</p>
+        <p>For anticlockwise rotation this turns motion to the right, and for clockwise rotation to the left. On the table the rotation axis is vertical, so the Coriolis parameter is simply f = 2Ω. The simulation computes the straight path seen from above and turns it into the table's view with x<sub>table</sub> = R(−Ωt) · x<sub>above</sub>, where R(α) rotates a point by the angle α.</p>
+      </div>
+      <div>
+        <h3>The Coriolis parameter on the Earth</h3>
+        <p>The Earth turns once per sidereal day, Ω = 7.292 × 10⁻⁵ s⁻¹. Only the part of this rotation about the local vertical turns horizontal currents, so the effect depends on latitude φ:</p>
+        <p class="phys__eq">f = 2 Ω sin φ</p>
+        <p>f is largest at the poles, zero at the equator and negative in the Southern Hemisphere. That is why the deflection is to the right in the Northern Hemisphere and to the left in the Southern.</p>
+      </div>
+      <div>
+        <h3>Inertial oscillations</h3>
+        <p>When the wind stops, a surface current with no other forces acting follows du/dt = f v and dv/dt = −f u. Its speed U stays the same while its direction turns at the rate f, so a drifter moves in a circle:</p>
+        <p class="phys__eq">T = 2π / f &nbsp;&nbsp; r = U / f</p>
+        <p>At 45° N, f = 1.031 × 10⁻⁴ s⁻¹ and T = 16.9 h, so a 0.2 m/s current turns in a circle of 1.94 km radius. At 30° the period is 23.9 h, close to one day.</p>
+      </div>
+      <div>
+        <h3>Why it matters in the ocean</h3>
+        <p>Every current that lasts more than a few hours is turned by the Earth's rotation. Wind-driven surface water moves at an angle to the wind, and the net Ekman transport in the top tens of metres is at right angles to it: to the right in the Northern Hemisphere. Along a coast this drives upwelling, for example off California, Peru and north-west Africa.</p>
+        <p>Over whole ocean basins, Ekman transport piles water into the centre of the subtropical gyres, which turn clockwise in the North Atlantic and North Pacific and anticlockwise in the southern oceans. After a storm passes, moored current meters and drifting buoys record inertial currents that circle for several days; they were first described in the Baltic Sea in the 1930s and are an important source of mixing below the surface layer.</p>
+      </div>
+    </div>
+    <p class="phys__note">Limitations: the table is flat and the puck has no friction. Lab rotating tables are often given a slightly curved (paraboloid) surface whose slope balances the centrifugal effect; on the flat table here, the puck's path seen from the table includes an outward centrifugal drift as well as the Coriolis turning. The ocean mode includes only the Coriolis acceleration: no friction, no pressure gradients, no waves and no change of f with latitude across the circle. Real inertial currents slowly decay over a few days and are mixed with tides, and the simple model does not apply within a few degrees of the equator.</p>
+  </div>
+</section>
+
+<section class="section section--mist ex-next">
+  <div class="wrap split">
+    <div>
+      <h2>See real surface currents</h2>
+      <p class="lead">HF radar stations on the coast measure surface currents every hour over wide areas of sea. On Metocean you can view these current maps; after a strong wind event, look for currents that slowly turn direction over the following day.</p>
+      <div class="btns">
+        <a class="btn" href="/metocean/">Open Metocean <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--line" href="/labs.html#exhibits">Other simulations</a>
+      </div>
+    </div>
+    <div>
+      <h3>For teachers</h3>
+      <ul class="ticks">
+        <li>Free to use in class, no account needed.</li>
+        <li>Works on a projector, laptop, tablet or phone.</li>
+        <li>The two table views make the difference between a fixed and a rotating frame easy to discuss.</li>
+        <li>For an exercise sheet or a live session with an oceanographer, <a href="/labs.html#book">contact us</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script src="/assets/js/rotation.js?v=1" defer></script>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="wordmark" href="/"><span>Teri<b>Labs</b></span></a>
+        <p>Metocean brings the key coastal and ocean variables together in one live map. The Virtual Lab teaches ocean science with free simulations. And we build, calibrate and ship ocean instruments, so you can focus on the science.</p>
+        <p><a href="mailto:info@terilabs.org">info@terilabs.org</a></p>
+      </div>
+      <div>
+        <h4>What we do</h4>
+        <ul>
+          <li><a href="/metocean/">Metocean: live ocean &amp; weather map</a></li>
+          <li><a href="/work-with-us.html#data">Site dashboards, alerts &amp; data</a></li>
+          <li><a href="/instruments.html">Instrumentation</a></li>
+          <li><a href="/labs.html">Virtual Lab</a></li>
+          <li><a href="/field-notes/">Blog</a></li>
+          <li><a href="/grants.html">Builder Fund</a></li>
+          <li><a href="/second-life.html">Sensor Second Life</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Get involved</h4>
+        <ul>
+          <li><a href="/grants.html#pitch">Pitch an idea</a></li>
+          <li><a href="/second-life.html#donate">Donate equipment</a></li>
+          <li><a href="/support.html">Buy us a coffee</a></li>
+          <li><a href="/work-with-us.html">Data services, instruments &amp; workshops</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Follow</h4>
+        <ul>
+          <li><a href="https://www.linkedin.com/company/terilabs" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://x.com/Bernard_AirSea" rel="noopener">X</a></li>
+          <li><a href="https://www.facebook.com/profile.php?id=61555384577060" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.instagram.com/terilabsorg/" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.youtube.com/@terilabs" rel="noopener">YouTube</a></li>
+          <li><a href="/about.html">About us</a></li>
+          <li><a href="/credits.html">Credits</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 TeriLabs.</span>
+    </div>
+  </div>
+</footer>
+<script src="/assets/js/main.js?v=19" defer></script>
+</body>
+</html>
